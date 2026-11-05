@@ -1,12 +1,12 @@
 # Store submission cheat sheet
 
-Live listing: https://microsoftedge.microsoft.com/addons/detail/kecobckfpgekkaempmadljlmfplkbalp
+Live listings: Edge https://microsoftedge.microsoft.com/addons/detail/kecobckfpgekkaempmadljlmfplkbalp · Firefox https://addons.mozilla.org/en-US/firefox/addon/nivra-dark-mode-pdf-viewer/
 
 | Store | Status | Upload |
 |---|---|---|
 | Microsoft Edge Add-ons | Published | `nivra-chromium-<version>.zip` (`npm run package`) |
 | Opera Add-ons | Submitted 28 Oct 2026, awaiting moderation | `nivra-opera-<version>.zip` (`npm run package:opera`) |
-| Firefox Add-ons (AMO) | Ready to submit | `nivra-firefox-<version>.zip` (`npm run package:firefox`) + source zip |
+| Firefox Add-ons (AMO) | Published | `nivra-firefox-<version>.zip` (`npm run package:firefox`) + source zip |
 | Chrome Web Store | Coming soon | `nivra-chromium-<version>.zip` |
 
 The Name, descriptions, category and search terms below are shared by every store. Each store's own notes follow.

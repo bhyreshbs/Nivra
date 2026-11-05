@@ -19,7 +19,7 @@ Nivra is a local-first browser extension (Microsoft Edge, Chrome, Opera and othe
 
 After installing, turn on **Allow access to file URLs** for Nivra on your browser's extensions page to open PDFs saved on your computer. A welcome page walks you through it.
 
-**Firefox:** allow Nivra's site access when the popup asks (or in `about:addons` → Nivra → Permissions) so PDF links open in Nivra. Firefox does not let add-ons open files from your computer, so local PDFs (`file://`) stay in Firefox's own viewer; to read one in Nivra, drop it on the Nivra popup.
+**Firefox:** allow Nivra's site access when the popup asks (or in `about:addons` → Nivra → Permissions) so PDF links open in Nivra. Firefox does not let add-ons open files from your computer, so local PDFs (`file://`) stay in Firefox's own viewer; to read one in Nivra, click the box in the Nivra popup (it opens a tab where you choose or drop the file; Firefox closes the popup itself when a file dialog opens) or drop it on the popup.
 
 **Highlights (v1.7.4)**
 
@@ -28,6 +28,7 @@ After installing, turn on **Allow access to file URLs** for Nivra on your browse
 - A setup window right after install that stays red until "Allow access to file URLs" (Firefox: site access) is on, a red "!" badge on the toolbar icon while it is off, and a red banner in the popup, and browser-aware wording (Edge, Chrome, Opera or Firefox); on Firefox it asks for site access instead
 - A welcome page on first install, an update page (`docs/update.html`, "what's new") after every update, and a goodbye page with a feedback form on uninstall (static pages in `docs/`, served by GitHub Pages)
 - Smart Dark that keeps photos, charts and diagrams in their real colours (pages *and* sidebar thumbnails)
+- An "update available" notice in the popup (reads `docs/version.json` on the site; Update now, store link, per-browser steps) and Dropbox share-link support (`dl=1`)
 - Profiles (Reading, Night, Study, Focus, Original) and a "Remember for this site" look per website
 - Settings that persist: mode, brightness, contrast, zoom, sidebar, two-page view, toolbar state
 - Page thumbnails, outline (bookmarks), search, zoom / fit page / fit width, two-page view, rotate, document properties
@@ -158,13 +159,14 @@ nivra/
 ├── manifest.firefox.json # Firefox manifest (shipped as manifest.json by package-firefox.js)
 ├── _locales/en/          # Store name + description (messages.json)
 ├── background/           # PDF interception: sw.js (Chromium, declarativeNetRequest), sw.firefox.js (Firefox, webRequest)
-├── popup/                # Toolbar popup: on/off, open-a-PDF drop zone, shortcuts
+├── popup/                # Toolbar popup: on/off, open-a-PDF drop zone, update notice, shortcuts
+├── open/                 # Firefox-only tab page to choose/drop a local PDF (the popup closes on file dialogs)
 ├── viewer/               # PDF viewer UI: viewer.html / viewer.js / glass.css / input.css
 ├── pdfjs/                # PDF.js build, fonts, cmaps, WASM decoders (copied by build.js)
 ├── transformations/      # Visual engine, Smart Dark (smart-dark/), print/export renderer
-├── settings/             # Preferences, profiles, per-site looks, popup→viewer file hand-off
+├── settings/             # Preferences, profiles, per-site looks, popup→viewer file hand-off, update-check
 ├── tests/                # node --test unit tests
-├── docs/                 # privacy, welcome and goodbye pages (published with GitHub Pages)
+├── docs/                 # privacy, welcome, what's new and goodbye pages plus version.json (published with GitHub Pages)
 ├── assets/               # Icons and logo
 ├── logo.html             # Logo sheet + promo tile draft (not shipped)
 ├── build.js / package.js # Build dependencies / create the Chromium store zip
