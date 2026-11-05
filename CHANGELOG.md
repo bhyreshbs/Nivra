@@ -4,6 +4,11 @@ Every browser (Edge, Chrome, Opera, Firefox) ships the same version number. Each
 listed, in user-facing wording, on `docs/update.html`, which Nivra opens after every update.
 Add the new entry to both files when you bump the version.
 
+## 1.7.4
+
+- Popup shows an "update available" notice when `docs/version.json` on the site is newer than the installed version (6-hour cache, one static GET, no identifiers). Includes "Update now" (`runtime.requestUpdateCheck`, Chromium), store link, per-browser steps and a remove-and-reinstall fallback.
+- Privacy policy, store notes and MAINTENANCE updated for the version check.
+
 ## 1.7.3
 
 - Firefox: Firefox closes the toolbar popup when the file dialog opens or a file is dragged in, so choosing/dropping a local PDF never completed. The popup's drop zone now opens `open/open.html` in a tab with the same picker and drop area (Firefox package only).

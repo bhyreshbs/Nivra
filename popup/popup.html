@@ -14,10 +14,25 @@
     <div class="popup-header-text">
       <div class="popup-title">
         Nivra
-        <span class="popup-version">v1.7.3</span>
+        <span class="popup-version">v1.7.4</span>
       </div>
       <div class="popup-subtitle">PDF Viewer &amp; Visual Engine</div>
     </div>
+  </div>
+
+  <!-- ─── Update available (shown only when a newer version is published) ─── -->
+  <div class="update-banner" id="update-banner" hidden>
+    <strong id="update-title">Nivra update available</strong>
+    <span id="update-text"></span>
+    <div class="update-actions">
+      <button type="button" id="btn-update-now">Update now</button>
+      <a id="update-store-link" href="#" target="_blank" rel="noopener" hidden>Open store page</a>
+    </div>
+    <details>
+      <summary>Still not updating?</summary>
+      <p id="update-steps"></p>
+      <p>As a last resort, remove Nivra and install it again from the store. Your display settings reset when you remove it.</p>
+    </details>
   </div>
 
   <!-- ─── Status Toggle ──────────────────────────────────────────────── -->

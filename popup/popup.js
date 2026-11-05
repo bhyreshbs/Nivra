@@ -11,6 +11,7 @@
  */
 
 import { putFile } from '../settings/handoff.js';
+import { findNewerVersion } from '../settings/update-check.js';
 
 // ─── DOM refs ─────────────────────────────────────────────────────────────────
 const toggle       = document.getElementById('toggle-enabled');
@@ -333,3 +334,43 @@ btnShortcuts.addEventListener('click', () => {
   const footer = document.querySelector('.popup-footer');
   footer.parentNode.insertBefore(tip, footer);
 });
+
+// ─── Update available ─────────────────────────────────────────────────────────
+// Browsers update extensions late, so tell the user when a newer version is published and
+// how to get it now. Silent when offline or up to date.
+const STORE_LINKS = {
+  Edge: 'https://microsoftedge.microsoft.com/addons/detail/kecobckfpgekkaempmadljlmfplkbalp',
+  Firefox: 'https://addons.mozilla.org/en-US/firefox/addon/nivra-dark-mode-pdf-viewer/',
+};
+const UPDATE_STEPS = {
+  Edge: 'Open edge://extensions, switch on Developer mode, then click Update.',
+  Chrome: 'Open chrome://extensions, switch on Developer mode, then click Update.',
+  Opera: 'Open opera://extensions, switch on Developer mode, then click Update.',
+  Firefox: 'Open the menu, choose Add-ons and themes, click the gear icon, then Check for Updates.',
+};
+
+(async () => {
+  try {
+    const current = chrome.runtime.getManifest().version;
+    const latest = await findNewerVersion({ current, storage: chrome.storage.local });
+    if (!latest) return;
+    document.getElementById('update-title').textContent = 'Nivra ' + latest + ' is available';
+    document.getElementById('update-text').textContent = 'You have ' + current + '. Your browser has not installed the update yet.';
+    document.getElementById('update-steps').textContent = UPDATE_STEPS[BROWSER];
+    const link = document.getElementById('update-store-link');
+    if (STORE_LINKS[BROWSER]) { link.href = STORE_LINKS[BROWSER]; link.hidden = false; }
+    const btn = document.getElementById('btn-update-now');
+    // Chromium can ask the browser to check right now; Firefox has no such call.
+    if (typeof chrome.runtime.requestUpdateCheck !== 'function') btn.hidden = true;
+    btn.addEventListener('click', async () => {
+      btn.disabled = true; btn.textContent = 'Checking…';
+      try {
+        const res = await chrome.runtime.requestUpdateCheck();
+        const status = Array.isArray(res) ? res[0] : res?.status;
+        if (status === 'update_available') { btn.textContent = 'Updating…'; setTimeout(() => chrome.runtime.reload(), 1500); }
+        else { btn.textContent = 'Not ready yet'; btn.disabled = false; }
+      } catch (_) { btn.textContent = 'Try again later'; btn.disabled = false; }
+    });
+    document.getElementById('update-banner').hidden = false;
+  } catch (_) { /* leave the banner hidden */ }
+})();

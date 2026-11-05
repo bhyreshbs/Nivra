@@ -25,6 +25,10 @@ Nivra saves a few settings in your browser (`chrome.storage.local`, `browser.sto
 
 After you install Nivra, it opens a welcome page; after you update it, it opens a "what's new" page; when you remove it, your browser opens a goodbye page. All three are static pages on this site. The address carries only the Nivra version (and, for the update page, the version you updated from) and your browser family (Edge, Chrome, Opera or Firefox). Nothing about you or your documents is sent, and the pages have no analytics. The site host (GitHub Pages) may keep ordinary server logs.
 
+## Update check
+
+When you open the Nivra popup, it may fetch one small static file, `version.json` on this site, to see whether a newer version is published. The request carries no version number, identifier or document information, and the answer is remembered for 6 hours. The site host (GitHub Pages) may keep ordinary server logs.
+
 ## Feedback you choose to send
 
 The goodbye page has an optional feedback form. If you press **Send feedback**, the reason you pick, your note, and your email address if you add one are sent to us through the Web3Forms service (web3forms.com), which delivers them to our inbox. The message also includes the Nivra version and your browser family. Nothing is sent unless you press the button, and Nivra itself never sends feedback.

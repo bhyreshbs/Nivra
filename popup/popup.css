@@ -411,6 +411,36 @@ body > :nth-child(5) { animation-delay: 0.18s; }
 }
 .access-banner button:hover { background: rgba(255,255,255,0.14); }
 
+/* ─── Update banner ────────────────────────────────────────────────────────── */
+.update-banner {
+  margin: 0 20px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(10, 132, 255, 0.14);
+  border: 1px solid rgba(10, 132, 255, 0.5);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--nv-fg-dim);
+}
+.update-banner[hidden] { display: none; }
+.update-banner strong { display: block; color: var(--nv-fg); font-weight: 600; }
+.update-actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.update-banner button {
+  padding: 5px 12px;
+  border: 1px solid var(--nv-edge);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.1);
+  color: var(--nv-fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.update-banner button:hover { background: rgba(255,255,255,0.18); }
+.update-banner a { color: var(--nv-fg); font-weight: 600; }
+.update-banner details { margin-top: 8px; }
+.update-banner summary { cursor: pointer; color: var(--nv-fg); }
+.update-banner details p { margin-top: 6px; }
+
 /* ─── Reduced motion ───────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
