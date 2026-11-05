@@ -174,6 +174,21 @@ function _fileNameFromUrl(url) {
  * refused rather than handed to PDF.js. Relative or malformed values do not
  * parse as URLs and are refused too.
  */
+/**
+ * Dropbox share links (dropbox.com/scl/fi/…/x.pdf?rlkey=…&dl=0) answer with an HTML
+ * preview page, not the file. dl=1 makes Dropbox send the PDF itself, so fetch that.
+ */
+function _fetchableUrl(url) {
+  try {
+    const u = new URL(url);
+    if (/(^|\.)dropbox\.com$/i.test(u.hostname) && !u.searchParams.has('raw')) {
+      u.searchParams.set('dl', '1');
+      return u.href;
+    }
+  } catch (_) { /* leave as is */ }
+  return url;
+}
+
 const ALLOWED_PDF_SCHEMES = new Set(['http:', 'https:', 'file:', 'blob:']);
 
 function _isAllowedPdfUrl(url) {
@@ -463,7 +478,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     const source = _localFile
       ? { data: new Uint8Array(await _localFile.blob.arrayBuffer()) }
-      : { url: currentFileUrl };
+      : { url: _fetchableUrl(currentFileUrl) };
     pdfDoc = await _openPdf({
       ...source,
       // Defence in depth: the extension CSP already forbids eval; this also stops

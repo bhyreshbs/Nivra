@@ -4,6 +4,11 @@ Every browser (Edge, Chrome, Opera, Firefox) ships the same version number. Each
 listed, in user-facing wording, on `docs/update.html`, which Nivra opens after every update.
 Add the new entry to both files when you bump the version.
 
+## 1.7.2
+
+- Dropbox share links (`dl=0` preview pages) now open: the viewer fetches them with `dl=1`.
+- Firefox: host permissions for `dropbox.com` and `dropboxusercontent.com`.
+
 ## 1.7.1
 
 - Setup window after install: red until "Allow access to file URLs" is on (Firefox: site access), turns green by itself.

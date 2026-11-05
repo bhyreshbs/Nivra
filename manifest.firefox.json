@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "short_name": "Nivra",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "default_locale": "en",
   "description": "__MSG_extDescription__",
   "author": "Bhyresh BS",
@@ -29,7 +29,9 @@
   "host_permissions": [
     "*://*/*.pdf*",
     "*://*/*.PDF*",
-    "*://*/*.Pdf*"
+    "*://*/*.Pdf*",
+    "*://*.dropbox.com/*",
+    "*://*.dropboxusercontent.com/*"
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; style-src 'self';"
