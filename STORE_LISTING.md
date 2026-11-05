@@ -102,7 +102,7 @@ What it does: Nivra replaces Firefox's built-in PDF viewer with its own viewer p
 
 Permissions:
 - `webRequest` + `webRequestBlocking`: background/sw.firefox.js redirects main_frame requests whose URL path ends in .pdf to viewer/viewer.html?file=<url> while the user has Nivra switched on. Nothing else is inspected or changed.
-- Host permissions `*://*/*.pdf*` (and the .PDF / .Pdf variants): needed for that redirect and for the viewer to download the PDF. No other URLs are requested. The popup asks the user to grant them (permissions.request) because Firefox treats MV3 host permissions as opt-in.
+- Host permissions `*://*/*.pdf*` (and the .PDF / .Pdf variants): needed for that redirect and for the viewer to download the PDF. Since 1.7.2 also `*://*.dropbox.com/*` and `*://*.dropboxusercontent.com/*`: a Dropbox share link (…/x.pdf?dl=0) returns an HTML preview page, so the viewer re-requests it with dl=1, which redirects to dropboxusercontent.com; the host access lets the viewer read that response. No other URLs are requested. The popup asks the user to grant them (permissions.request) because Firefox treats MV3 host permissions as opt-in.
 - `storage`: user settings (on/off, display mode, brightness, contrast, per-site look). Never transmitted.
 - `activeTab`: the popup checks whether the current tab is a PDF to offer "Open in Nivra".
 - CSP `wasm-unsafe-eval`: required by PDF.js's WebAssembly image decoders (JPEG2000, JBIG2, colour management), all shipped in pdfjs/web/wasm/. No remote code, no eval.

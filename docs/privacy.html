@@ -71,7 +71,7 @@
     <table>
       <tr><th>Permission</th><th>Why</th></tr>
       <tr><td><code>webRequest</code> / <code>webRequestBlocking</code></td><td>Redirect navigations to PDF files into Nivra's viewer while Nivra is switched on. No other requests are changed.</td></tr>
-      <tr><td>Host access to <code>*.pdf</code> web URLs</td><td>Detect PDF addresses and read the PDF to display it. Firefox asks you to allow this; Nivra does not request access to other pages or to files on your computer.</td></tr>
+      <tr><td>Host access to <code>*.pdf</code> web URLs</td><td>Detect PDF addresses and read the PDF to display it. Firefox asks you to allow this; Since 1.7.2 this also covers <code>dropbox.com</code> and <code>dropboxusercontent.com</code>, so PDFs shared from Dropbox can be read. Nivra does not request access to other pages or to files on your computer.</td></tr>
       <tr><td><code>storage</code></td><td>Save the settings listed above.</td></tr>
       <tr><td><code>activeTab</code></td><td>Let the toolbar popup see whether the current tab is a PDF so it can offer "Open in Nivra".</td></tr>
     </table>

@@ -45,7 +45,7 @@ The goodbye page has an optional feedback form. If you press **Send feedback**, 
 | Permission | Why |
 |---|---|
 | `webRequest` / `webRequestBlocking` | Redirect navigations to PDF files into Nivra's viewer while Nivra is switched on. No other requests are changed. |
-| Host access to `*.pdf` web URLs | Detect PDF addresses and read the PDF to display it. Firefox asks you to allow this; Nivra does not request access to other pages or to files on your computer. |
+| Host access to `*.pdf` web URLs | Detect PDF addresses and read the PDF to display it. Firefox asks you to allow this; Since 1.7.2 this also covers `dropbox.com` and `dropboxusercontent.com`, so PDFs shared from Dropbox can be read. Nivra does not request access to other pages or to files on your computer. |
 | `storage` | Save the settings listed above. |
 | `activeTab` | Let the toolbar popup see whether the current tab is a PDF so it can offer "Open in Nivra". |
 
