@@ -4,6 +4,10 @@ Every browser (Edge, Chrome, Opera, Firefox) ships the same version number. Each
 listed, in user-facing wording, on `docs/update.html`, which Nivra opens after every update.
 Add the new entry to both files when you bump the version.
 
+## 1.7.3
+
+- Firefox: Firefox closes the toolbar popup when the file dialog opens or a file is dragged in, so choosing/dropping a local PDF never completed. The popup's drop zone now opens `open/open.html` in a tab with the same picker and drop area (Firefox package only).
+
 ## 1.7.2
 
 - Dropbox share links (`dl=0` preview pages) now open: the viewer fetches them with `dl=1`.

@@ -25,6 +25,7 @@ const INCLUDE = [
   'assets/icon128.png',
   'background',
   'popup',
+  'open',
   'settings',
   'setup',
   'transformations',

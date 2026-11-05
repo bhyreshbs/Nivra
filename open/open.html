@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open a PDF in Nivra</title>
+  <link rel="stylesheet" href="open.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Open a PDF in Nivra</h1>
+    <label class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop a PDF file">
+      <strong id="drop-text">Drop a PDF here</strong>
+      <span>or click to choose a file</span>
+      <input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
+    </label>
+    <p class="hint">Firefox does not let add-ons read PDFs saved on your computer, so choose the file here. It stays on your device.</p>
+  </main>
+  <script type="module" src="open.js"></script>
+</body>
+</html>

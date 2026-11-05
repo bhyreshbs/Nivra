@@ -201,6 +201,19 @@ async function _openLocalFile(file) {
   }
 }
 
+// Firefox closes the popup when the file dialog opens (or a file is dragged in from another
+// window), so the choice never arrives. There the zone opens a full tab with the same picker.
+if (IS_FIREFOX) {
+  dropZone.addEventListener('click', async e => {
+    e.preventDefault();
+    await chrome.tabs.create({ url: chrome.runtime.getURL('open/open.html') });
+    window.close();
+  });
+  dropZone.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.stopImmediatePropagation(); dropZone.click(); }
+  }, true);
+}
+
 fileInput.addEventListener('change', () => _openLocalFile(fileInput.files[0]));
 dropZone.addEventListener('keydown', e => {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
