@@ -2,7 +2,7 @@
  * Lines, paragraphs and sentences of one PDF page, worked out from the items of
  * PDF.js getTextContent(). Coordinates stay in PDF user space (y grows upwards),
  * so the result does not depend on zoom, rotation or whether the page is drawn.
- * Used by the focus aids (reading ruler, paragraph spotlight) and by read aloud.
+ * Used by read aloud (sentence marks, reading paragraph by paragraph).
  * No DOM here: tests/text-blocks.test.mjs runs it in Node.
  *
  * The items are taken in the order the PDF lists them, which is the reading order
@@ -157,7 +157,7 @@ export function buildParagraphs(lines = []) {
 export function pageBlocks(textContent) {
   const lines = buildLines(textContent?.items || []);
   const paragraphs = buildParagraphs(lines);
-  // Each line knows its paragraph, for "move the ruler to the next line".
+  // Each line knows its paragraph, so reading can start from any line.
   paragraphs.forEach((para, pi) => para.lines.forEach((line, li) => {
     line.para = pi;
     line.index = li;

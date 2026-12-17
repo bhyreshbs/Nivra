@@ -120,7 +120,7 @@ Notes:
 | Contact address | `support@bhyresh.me` (Cloudflare Email Routing → owner's inbox) |
 | Licences | `LICENSE`; PDF.js (Apache-2.0), Inter (OFL-1.1) and pdf-lib (MIT, `vendor/pdf-lib/LICENSE`) keep their own notices in the package |
 | Schedule, D toggle, shortcut list, recent files | `settings/schedule.js`, `shared/shortcuts.js` (the table behind the viewer's ? overlay), `settings/recent.js` (tests: `tests/schedule.test.mjs`, `tests/shortcuts.test.mjs`, `tests/recent.test.mjs`). A new viewer shortcut goes in `shared/shortcuts.js` too. |
-| Focus aids, read aloud, presentation | `viewer/text-blocks.js` (lines and paragraphs from `getTextContent`, sentence split; tests: `tests/text-blocks.test.mjs`), `viewer/reading-tools.js` (ruler / line / paragraph overlay, `speechSynthesis`, read-aloud bar; on-device voices unless `speechOnline`), `viewer/presentation.js` (full screen, page-fit, keys/tap/swipe; never saves zoom or scroll prefs). Styles at the end of `viewer/glass.css`. |
+| Read aloud, presentation | `viewer/text-blocks.js` (lines and paragraphs from `getTextContent`, sentence split; tests: `tests/text-blocks.test.mjs`), `viewer/reading-tools.js` (`speechSynthesis`, sentence marks, read-aloud bar; on-device voices unless `speechOnline`), `viewer/presentation.js` (full screen, page-fit, keys/tap/swipe; never saves zoom or scroll prefs). Styles at the end of `viewer/glass.css`. |
 | Vector download (pdf-lib, copied to `vendor/pdf-lib/` by `build.js`) | `transformations/vector-export.js`, `transformations/vector-plan.js` (tests: `tests/vector-plan.test.mjs`, `tests/vector-export.test.mjs`) |
 
 ## When something breaks

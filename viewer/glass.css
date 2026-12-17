@@ -352,7 +352,6 @@ button:focus-visible, input:focus-visible, .view-size-option:focus-visible {
 #side-toolbar,
 #view-size-popover,
 #search-overlay,
-#focus-popover,
 #read-aloud-bar,
 #appearance-popover,
 #properties-dialog,
@@ -377,7 +376,7 @@ button:focus-visible, input:focus-visible, .view-size-option:focus-visible {
 
 /* Fallback when backdrop-filter is unavailable: make the fill more opaque */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  #bottom-toolbar, #side-toolbar, #view-size-popover, #search-overlay, #focus-popover, #read-aloud-bar,
+  #bottom-toolbar, #side-toolbar, #view-size-popover, #search-overlay, #read-aloud-bar,
   #appearance-popover, #properties-dialog, #thumbnail-sidebar-inner, #sidebar-toggle {
     background: var(--nv-fill), rgba(14,14,16,0.94) !important;
   }
@@ -425,7 +424,6 @@ button:focus-visible, input:focus-visible, .view-size-option:focus-visible {
 #side-toolbar::before,
 #appearance-popover::before,
 #search-overlay::before,
-#focus-popover::before,
 #view-size-popover::before,
 #sidebar-toggle::before {
   content: "";
@@ -494,7 +492,6 @@ button:focus-visible, input:focus-visible, .view-size-option:focus-visible {
 }
 #view-size-popover  { transform-origin: bottom center; }
 #search-overlay     { transform-origin: right center; }
-#focus-popover      { transform-origin: right center; }
 
 #appearance-popover.active #mode-grid .mode-card { animation: nv-pop 0.55s var(--nv-ease) backwards; }
 #mode-grid .mode-card:nth-child(1) { animation-delay: 0.04s !important; }
@@ -781,7 +778,6 @@ button:focus-visible, input:focus-visible, .view-size-option:focus-visible {
 .perf-lite #side-toolbar,
 .perf-lite #view-size-popover,
 .perf-lite #search-overlay,
-.perf-lite #focus-popover,
 .perf-lite #read-aloud-bar,
 .perf-lite #appearance-popover,
 .perf-lite #properties-dialog,
@@ -1197,94 +1193,33 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(0.9); }
   #shortcuts-list { grid-template-columns: 1fr; }
 }
 
-/* ── Focus aids (viewer/reading-tools.js) ──────────────────────────────────── */
+/* ── Read aloud (viewer/reading-tools.js) ───────────────────────────────────── */
 #side-toolbar .toolbar-btn.is-on { color: #fff; background: rgba(255,255,255,0.14); }
 #side-toolbar .toolbar-btn:disabled { opacity: 0.35; pointer-events: none; }
 
-#focus-popover {
-  width: 268px;
-  padding: 6px;
-  border-radius: 16px;
-}
-.focus-popover-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 10px 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--nv-fg);
-}
-.focus-popover-title kbd,
-#read-aloud-bar kbd {
-  min-width: 20px;
-  padding: 0 6px;
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 500;
-  text-align: center;
-  color: #fff;
-  border-radius: 6px;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.2);
-}
-.focus-option {
-  flex-direction: column;
-  align-items: flex-start !important;
-  gap: 1px;
-  min-height: 44px !important;
-  border-radius: 10px;
-}
-.focus-option-name { font-size: 13px; color: inherit; }
-.focus-option-hint { font-size: 11px; line-height: 1.35; color: var(--nv-fg-dim); padding-right: 14px; }
-.focus-popover-foot {
-  margin-top: 4px;
-  padding: 8px 10px 4px;
-  border-top: 1px solid rgba(255,255,255,0.08);
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--nv-fg-dim);
-}
-
-.nv-focus-layer {
+/* Inside #viewerContainer, in content coordinates: it scrolls with the pages. */
+.nv-read-layer {
   position: absolute;
-  inset: 0;
-  z-index: 2;
-  overflow: hidden;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  z-index: 5;
   pointer-events: none;
 }
-.nv-focus-layer[hidden],
-.nv-focus-layer [hidden] { display: none !important; }
-.nv-focus-hole,
-.nv-focus-line,
+.nv-read-layer[hidden],
+.nv-read-layer [hidden] { display: none !important; }
 .nv-speech-mark {
   position: absolute;
   pointer-events: none;
-  transition: top 0.12s ease-out, left 0.12s ease-out, width 0.12s ease-out, height 0.12s ease-out;
-}
-.nv-focus-hole {
-  border-radius: 8px;
-  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.55);
-}
-.nv-focus-layer[data-mode="ruler"] .nv-focus-hole {
-  border-radius: 2px;
-  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.6);
-  border-top: 1px solid rgba(255, 214, 102, 0.55);
-  border-bottom: 1px solid rgba(255, 214, 102, 0.55);
-}
-.nv-focus-line {
-  border-radius: 4px;
-  background: rgba(255, 214, 102, 0.22);
-  border-bottom: 2px solid rgba(255, 214, 102, 0.8);
-}
-.nv-speech-mark {
   border-radius: 3px;
   background: rgba(96, 165, 250, 0.28);
   box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.5);
+  transition: top 0.1s ease-out, left 0.1s ease-out, width 0.1s ease-out, height 0.1s ease-out;
 }
-@media (prefers-reduced-motion: reduce) {
-  .nv-focus-hole, .nv-focus-line, .nv-speech-mark { transition: none; }
-}
+.nv-read-layer.is-instant > * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .nv-speech-mark { transition: none; } }
 
 /* ── Read-aloud bar ───────────────────────────────────────────────────────── */
 #read-aloud-bar {
@@ -1333,11 +1268,8 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(0.9); }
 }
 
 /* ── Presentation mode (viewer/presentation.js) ───────────────────────────── */
-body.presenting #side-toolbar-shell,
-body.presenting #bottom-toolbar,
-body.presenting #sidebar-toggle,
-body.presenting #thumbnail-sidebar { display: none !important; }
-body.presenting #viewerWrapper { background: #000 !important; }
+/* The toolbars and thumbnails stay; the page area goes dark around the page. */
+body.presenting #viewerStage { background: #000; }
 body.presenting #viewerWrapper::before,
 body.presenting #viewerWrapper::after { display: none !important; }
 body.presenting #viewerContainer { overflow: hidden !important; touch-action: none; }
@@ -1355,8 +1287,8 @@ body.presenting #viewerWrapper .pdfViewer .page {
 }
 body.presenting .pdfViewer .textLayer,
 body.presenting .pdfViewer .textLayer * { pointer-events: none !important; user-select: none; }
-body.presenting.nv-cursor-idle,
-body.presenting.nv-cursor-idle * { cursor: none !important; }
+body.presenting.nv-cursor-idle #viewerContainer,
+body.presenting.nv-cursor-idle #viewerContainer * { cursor: none !important; }
 
 #present-counter,
 #present-exit { display: none; }
@@ -1365,7 +1297,7 @@ body.presenting #present-exit { display: block; }
 #present-counter {
   position: fixed;
   left: 50%;
-  bottom: 18px;
+  top: 16px;
   z-index: 65;
   padding: 5px 12px;
   border-radius: 999px;
@@ -1396,7 +1328,6 @@ body.presenting #present-exit { display: block; }
 }
 #present-exit:hover { background: rgba(40,40,44,0.9); color: #fff; }
 body.presenting.nv-cursor-idle #present-exit { opacity: 0; pointer-events: none; }
-body.presenting #read-aloud-bar { bottom: 52px; }
 
 /* ── Button tooltips (viewer/tooltips.js) ─────────────────────────────────── */
 #nv-tip {

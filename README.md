@@ -21,8 +21,9 @@ After installing, turn on **Allow access to file URLs** for Nivra on your browse
 
 **Firefox:** allow Nivra's site access when the popup asks (or in `about:addons` → Nivra → Permissions) so PDF links open in Nivra. Firefox does not let add-ons open files from your computer, so local PDFs (`file://`) stay in Firefox's own viewer; to read one in Nivra, click the box in the Nivra popup (it opens a tab where you choose or drop the file; Firefox closes the popup itself when a file dialog opens) or drop it on the popup.
 
-**Highlights (v1.7.4)**
+**Highlights (v1.7.5)**
 
+- New in 1.7.5: resume where you left off, Sepia and Custom colours, sharp vector download and print, a day/night schedule, **D** to flip to Original and **?** for every shortcut, recent files in the popup, read aloud with your browser's own voices, and a full-screen presentation mode
 - Automatic PDF redirection on Microsoft Edge, Chrome and Opera, for web `.pdf` links and local `file://` PDFs, with a fallback for when Edge's or Opera's own viewer wins the race
 - A Firefox build that redirects web `.pdf` links (local files stay in Firefox's viewer; drop them on the popup instead)
 - A setup window right after install that stays red until "Allow access to file URLs" (Firefox: site access) is on, a red "!" badge on the toolbar icon while it is off, and a red banner in the popup, and browser-aware wording (Edge, Chrome, Opera or Firefox); on Firefox it asks for site access instead
@@ -230,7 +231,7 @@ To open PDFs saved on your computer by double-clicking, also enable **"Allow acc
 | **Custom** | Your own page background and text colours (pickers + presets such as Warm night and Amber) |
 | **Brightness / Contrast** | Real-time sliders, independent of mode |
 
-**Reading aids:** a reading ruler, a line highlight, or a paragraph spotlight that dims everything else (L); read aloud with the browser's own speech, on-device voices only unless you opt in to online voices (A); and a full-screen presentation mode, one page at a time, turned with arrow keys, Space, a tap or a swipe (F).
+**Reading aids:** read aloud with the browser's own speech, on-device voices only unless you opt in to online voices (A); and a full-screen presentation mode, one page at a time, turned with arrow keys, Space, a tap or a swipe (F).
 
 **Schedule:** the Appearance panel can switch looks by itself, by time of day (for example Reading from 07:00, Night from 19:00) or by following the system's dark/light setting.
 
@@ -242,7 +243,6 @@ To open PDFs saved on your computer by double-clicking, also enable **"Allow acc
 | **?** | Show every shortcut |
 | ↓ / ↑, Page Down / Page Up | Next / previous page |
 | R | Rotate |
-| L | Focus aid: reading ruler, line highlight, paragraph spotlight, off (↓ / ↑ then move line by line) |
 | A | Read aloud, pause, continue (Esc stops) |
 | F | Present full screen (← / →, Space or a tap turn pages; Esc leaves) |
 | Ctrl + / Ctrl − / Ctrl 0 | Zoom in / out / fit page |
@@ -321,7 +321,7 @@ Please open an issue before changing Smart Dark — it needs a design discussion
 
 ## Status
 
-v1.7.4 — PDF viewer, all display modes, Smart Dark, profiles, per-site looks, outline, local-file picker, print and transformed download, Edge and Opera PDF fallback, Firefox build, install/uninstall pages. Every browser ships the same version number. Published on the [Microsoft Edge Add-ons store](https://microsoftedge.microsoft.com/addons/detail/kecobckfpgekkaempmadljlmfplkbalp); the [Firefox Add-ons (AMO) listing](https://addons.mozilla.org/en-US/firefox/addon/nivra-dark-mode-pdf-viewer/) is live; Opera v1.7.0 is submitted and awaiting moderation; other browsers coming soon (see `STORE_LISTING.md`; privacy policy in `PRIVACY.md`).
+v1.7.5 — PDF viewer, all display modes, Smart Dark, profiles, per-site looks, outline, local-file picker, print and transformed download, Edge and Opera PDF fallback, Firefox build, install/uninstall pages. Every browser ships the same version number. Published on the [Microsoft Edge Add-ons store](https://microsoftedge.microsoft.com/addons/detail/kecobckfpgekkaempmadljlmfplkbalp); the [Firefox Add-ons (AMO) listing](https://addons.mozilla.org/en-US/firefox/addon/nivra-dark-mode-pdf-viewer/) is live; Opera v1.7.0 is submitted and awaiting moderation; other browsers coming soon (see `STORE_LISTING.md`; privacy policy in `PRIVACY.md`).
 
 ## License
 

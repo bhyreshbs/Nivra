@@ -1,31 +1,17 @@
 /**
- * Reading tools: focus aids and read aloud.
- *
- * Focus aids (key L, or the side toolbar):
- *   ruler      — a band across the page at the line you are on; the rest is dimmed
- *   line       — the line you are on is tinted, nothing is dimmed
- *   paragraph  — everything except the current paragraph is dimmed
- * The ruler and the line highlight follow the pointer. A click on the text picks a
- * line or paragraph, and while a focus aid is on ↓ / ↑ step one line (or paragraph).
- *
- * Read aloud (key A, or the side toolbar) uses the browser's own speech synthesis
+ * Read aloud (key A, or the side toolbar) with the browser's own speech synthesis
  * (window.speechSynthesis). Only voices the browser reports as local
  * (SpeechSynthesisVoice.localService) are used unless the reader turns on online
  * voices, which send the text to the browser maker's speech service.
  *
- * Lines and paragraphs come from text-blocks.js, worked out from each page's text
- * content, so they are known even for pages whose text layer is not drawn.
+ * Reading goes sentence by sentence through paragraphs and pages; the sentence
+ * being spoken is marked on the page. Lines and paragraphs come from
+ * text-blocks.js, worked out from each page's text content, so they are known even
+ * for pages whose text layer is not drawn.
  */
 
 import { pageBlocks, splitSentences } from './text-blocks.js';
 
-export const FOCUS_AIDS = Object.freeze(['off', 'ruler', 'line', 'paragraph']);
-const FOCUS_NAMES = {
-  off:       'Focus aid off',
-  ruler:     'Reading ruler',
-  line:      'Line highlight',
-  paragraph: 'Paragraph spotlight',
-};
 const RATES = [0.8, 1, 1.2, 1.4, 1.7, 2];
 const NO_TEXT_PAGE_LIMIT = 40;   // pages without text to skip before giving up
 
@@ -107,38 +93,41 @@ function _lineAt(blocks, geom, x, y, loose = false) {
 }
 
 // ── State ─────────────────────────────────────────────────────────────────────
-let _mode = 'off';
-let _cur = null;          // { page, line } — line index into blocks.lines
-let _pointer = null;      // last pointer position over the pages, for the ruler
 let _reading = null;      // { page, para, sentences, si, playing }
 
-// ── Overlay ───────────────────────────────────────────────────────────────────
+// ── Overlay: the sentence being read ──────────────────────────────────────────
 let _layer = null;
-let _hole = null;
-let _lineMark = null;
 let _speechMarks = [];
 let _frame = 0;
+let _instant = true;      // next draw jumps (zoom, resize) instead of gliding
 
+/*
+ * The marks live inside the scrolling container, in content coordinates, so they
+ * scroll with the pages and never trail behind the text.
+ */
 function _ensureLayer() {
-  if (_layer) return;
-  _layer = document.createElement('div');
-  _layer.className = 'nv-focus-layer';
-  _layer.setAttribute('aria-hidden', 'true');
-  _hole = document.createElement('div');
-  _hole.className = 'nv-focus-hole';
-  _lineMark = document.createElement('div');
-  _lineMark.className = 'nv-focus-line';
-  _layer.append(_hole, _lineMark);
-  _stage.appendChild(_layer);
+  if (!_layer) {
+    _layer = document.createElement('div');
+    _layer.className = 'nv-read-layer';
+    _layer.setAttribute('aria-hidden', 'true');
+  }
+  if (_layer.parentNode !== _container) _container.appendChild(_layer);
 }
 
-function _place(el, r, stageRect) {
-  const visible = r && r.bottom > stageRect.top && r.top < stageRect.bottom &&
-    r.right > stageRect.left && r.left < stageRect.right;
-  el.hidden = !visible;
-  if (!visible) return;
-  el.style.left = `${r.left - stageRect.left}px`;
-  el.style.top = `${r.top - stageRect.top}px`;
+/** Client coordinates of the container's content origin (scroll included). */
+function _origin() {
+  const c = _container.getBoundingClientRect();
+  return {
+    left: c.left + _container.clientLeft - _container.scrollLeft,
+    top: c.top + _container.clientTop - _container.scrollTop,
+  };
+}
+
+function _place(el, r, o) {
+  el.hidden = !r;
+  if (!r) return;
+  el.style.left = `${r.left - o.left}px`;
+  el.style.top = `${r.top - o.top}px`;
   el.style.width = `${r.right - r.left}px`;
   el.style.height = `${r.bottom - r.top}px`;
 }
@@ -146,54 +135,34 @@ function _place(el, r, stageRect) {
 const _pad = (r, x, y = x) =>
   r && { left: r.left - x, right: r.right + x, top: r.top - y, bottom: r.bottom + y };
 
-/** Redraw on the next frame (cheap to call often). */
-export function refreshReadingTools() {
+/** Redraw on the next frame (cheap to call often). `instant` skips the glide. */
+export function refreshReadingTools(instant = false) {
+  if (instant === true) _instant = true;
   if (_frame) return;
   _frame = requestAnimationFrame(() => { _frame = 0; _draw(); });
 }
 
 function _draw() {
   if (!_stage) return;
-  if (_mode === 'off' && !_reading) {
+  if (!_reading) {
     if (_layer) _layer.hidden = true;
     return;
   }
   _ensureLayer();
   _layer.hidden = false;
-  _layer.dataset.mode = _mode;
-  const stageRect = _stage.getBoundingClientRect();
-
-  // Focus aid
-  let holeRect = null;
-  let lineRect = null;
-  const blocks = _cur && _ready.get(_cur.page);
-  const geom = blocks && _pageGeom(_cur.page);
-  const line = geom && blocks.lines[_cur.line];
-  if (line && _mode !== 'off') {
-    const r = _toClient(geom, line);
-    if (_mode === 'paragraph') {
-      holeRect = _pad(_toClient(geom, blocks.paragraphs[line.para]), 10, 8);
-    } else if (_mode === 'ruler') {
-      const upright = geom.vp.rotation % 180 === 0;
-      holeRect = upright
-        ? { left: geom.rect.left, right: geom.rect.right, top: r.top - 5, bottom: r.bottom + 5 }
-        : { left: r.left - 5, right: r.right + 5, top: geom.rect.top, bottom: geom.rect.bottom };
-    } else {
-      lineRect = _pad(r, 4, 3);
-    }
-  }
-  _place(_hole, holeRect, stageRect);
-  _place(_lineMark, lineRect, stageRect);
+  _layer.classList.toggle('is-instant', _instant);
+  _instant = false;
+  const origin = _origin();
 
   // The sentence being read
-  const rects = _reading ? _sentenceRects() : [];
+  const rects = _sentenceRects();
   while (_speechMarks.length < rects.length) {
     const m = document.createElement('div');
     m.className = 'nv-speech-mark';
     _layer.appendChild(m);
     _speechMarks.push(m);
   }
-  _speechMarks.forEach((m, i) => _place(m, rects[i] ? _pad(rects[i], 2, 2) : null, stageRect));
+  _speechMarks.forEach((m, i) => _place(m, rects[i] ? _pad(rects[i], 2, 2) : null, origin));
 }
 
 /** Screen rectangles of the parts of lines the current sentence covers. */
@@ -265,16 +234,6 @@ async function _lineAtPoint(x, y, loose = false) {
   return i >= 0 ? { page: n, line: i } : null;
 }
 
-function _isOnScreen(pos) {
-  const blocks = pos && _ready.get(pos.page);
-  const geom = blocks && _pageGeom(pos.page);
-  const line = geom && blocks.lines[pos.line];
-  if (!line) return false;
-  const r = _toClient(geom, line);
-  const s = _container.getBoundingClientRect();
-  return r.bottom > s.top && r.top < s.bottom;
-}
-
 /** Scroll so a screen rectangle sits comfortably in view. */
 function _reveal(r, smooth) {
   if (!r) return;
@@ -282,99 +241,6 @@ function _reveal(r, smooth) {
   if (r.top >= s.top + s.height * 0.1 && r.bottom <= s.top + s.height * 0.82) return;
   const top = _container.scrollTop + (r.top - (s.top + s.height * 0.3));
   _container.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
-}
-
-/** Make sure a page is shown (single-page scroll modes) and reveal a line on it. */
-function _revealLine(pos, smooth) {
-  const v = ctx.getViewer();
-  if (v && v.currentPageNumber !== pos.page && v.scrollMode === 3) v.currentPageNumber = pos.page;
-  const blocks = _ready.get(pos.page);
-  const geom = blocks && _pageGeom(pos.page);
-  const line = geom && blocks.lines[pos.line];
-  if (!line) return;
-  const box = _mode === 'paragraph' ? blocks.paragraphs[line.para] : line;
-  const r = _toClient(geom, box);
-  // A paragraph taller than the view: bring its top (or the line) into view instead.
-  const s = _container.getBoundingClientRect();
-  _reveal(r.bottom - r.top > s.height * 0.7 ? _toClient(geom, line) : r, smooth);
-}
-
-// ── Focus aids ────────────────────────────────────────────────────────────────
-export function getFocusAid() { return _mode; }
-
-export async function setFocusAid(mode, { announce = true, save = true } = {}) {
-  if (!FOCUS_AIDS.includes(mode)) mode = 'off';
-  _mode = mode;
-  if (save) ctx.savePrefs({ focusAid: mode });
-  if (announce) {
-    ctx.flash(mode === 'off'
-      ? FOCUS_NAMES.off
-      : `${FOCUS_NAMES[mode]} · ${mode === 'paragraph' ? 'click a paragraph, ↓ ↑ to move' : '↓ ↑ to move'} · L to change`);
-  }
-  if (mode !== 'off' && !_reading && !_isOnScreen(_cur)) {
-    const pos = await _lineNear(0.35);
-    if (pos && _mode === mode) _cur = pos;
-  }
-  ctx.onState?.();
-  refreshReadingTools();
-}
-
-export function cycleFocusAid() {
-  const next = FOCUS_AIDS[(FOCUS_AIDS.indexOf(_mode) + 1) % FOCUS_AIDS.length];
-  setFocusAid(next);
-}
-
-/**
- * ↓ / ↑ while a focus aid is on: move one line (or paragraph), across pages.
- * Returns false when no focus aid is on, so the key keeps its usual meaning.
- */
-export function focusAidStep(dir) {
-  if (_mode === 'off' || _reading?.playing) return false;
-  _pointer = null;
-  _step(dir);
-  return true;
-}
-
-let _stepSeq = 0;
-async function _step(dir) {
-  const seq = ++_stepSeq;
-  if (!_cur || !_isOnScreen(_cur)) {
-    const pos = await _lineNear(0.35);
-    if (seq !== _stepSeq || !pos) return;
-    _cur = pos;
-    _revealLine(_cur, false);
-    refreshReadingTools();
-    return;
-  }
-  const doc = ctx.getDoc();
-  let page = _cur.page;
-  let blocks = await _blocksFor(page);
-  const line = blocks.lines[_cur.line];
-  let idx;
-  if (_mode === 'paragraph') {
-    const pi = line.para + dir;
-    idx = pi >= 0 && pi < blocks.paragraphs.length
-      ? blocks.lines.indexOf(blocks.paragraphs[pi].lines[0]) : -1;
-  } else {
-    idx = _cur.line + dir;
-    if (idx >= blocks.lines.length) idx = -1;
-  }
-  let skipped = 0;
-  while (idx < 0) {
-    page += dir;
-    if (!doc || page < 1 || page > doc.numPages || ++skipped > NO_TEXT_PAGE_LIMIT) return;
-    blocks = await _blocksFor(page);
-    if (seq !== _stepSeq) return;
-    if (!blocks.lines.length) continue;
-    if (dir > 0) idx = 0;
-    else if (_mode === 'paragraph') {
-      idx = blocks.lines.indexOf(blocks.paragraphs[blocks.paragraphs.length - 1].lines[0]);
-    } else idx = blocks.lines.length - 1;
-  }
-  if (seq !== _stepSeq) return;
-  _cur = { page, line: idx };
-  _revealLine(_cur, false);
-  refreshReadingTools();
 }
 
 // ── Read aloud ────────────────────────────────────────────────────────────────
@@ -436,9 +302,8 @@ function _rate() {
   return Number.isFinite(r) && r >= 0.5 && r <= 2 ? r : 1;
 }
 
-/** Where reading starts: the focus aid's line, else the selection, else the top of the view. */
+/** Where reading starts: the selection, else the top of the view. */
 async function _startPosition() {
-  if (_mode !== 'off' && _isOnScreen(_cur)) return _cur;
   const sel = window.getSelection?.();
   if (sel && sel.rangeCount && !sel.isCollapsed) {
     const range = sel.getRangeAt(0);
@@ -524,8 +389,6 @@ function _followSentence(smooth) {
   const para = blocks?.paragraphs[r.para];
   const s = r.sentences[r.si];
   if (!para || !s) return;
-  const li = Math.max(0, para.ranges.findIndex(([a, b]) => b > s.start));
-  _cur = { page: r.page, line: blocks.lines.indexOf(para.lines[li]) };
   const v = ctx.getViewer();
   if (v && v.scrollMode === 3 && v.currentPageNumber !== r.page) v.currentPageNumber = r.page;
   const rects = _sentenceRects();
@@ -803,8 +666,6 @@ export function resetReadingTools() {
   _docToken++;
   _pending.clear();
   _ready.clear();
-  _cur = null;
-  _pointer = null;
   _metaLang = '';
   refreshReadingTools();
 }
@@ -815,75 +676,23 @@ export function initReadingTools(context) {
   _container = document.getElementById('viewerContainer');
   if (!_stage || !_container) return;
 
-  const saved = ctx.getPrefs().focusAid;
-  if (FOCUS_AIDS.includes(saved)) _mode = saved;
-
-  // Ruler and line highlight follow the pointer.
-  let moveFrame = 0;
-  _container.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
-    _pointer = { x: e.clientX, y: e.clientY };
-    if (moveFrame || (_mode !== 'ruler' && _mode !== 'line') || _reading?.playing) return;
-    moveFrame = requestAnimationFrame(async () => {
-      moveFrame = 0;
-      if (!_pointer) return;
-      const pos = await _lineAtPoint(_pointer.x, _pointer.y);
-      if (pos && (pos.page !== _cur?.page || pos.line !== _cur?.line)) {
-        _cur = pos;
-        refreshReadingTools();
-      }
-    });
-  }, { passive: true });
-  _container.addEventListener('pointerleave', () => { _pointer = null; });
-
-  // A click on the text picks the line / paragraph, or where reading goes on from.
+  // While reading, a click on the text moves reading there.
   _container.addEventListener('click', async e => {
-    if (e.button !== 0 || (_mode === 'off' && !_reading)) return;
+    if (e.button !== 0 || !_reading) return;
     if (document.body.classList.contains('presenting')) return;
     if (e.target.closest?.('a, button, input, select, textarea, .annotationLayer section')) return;
     const sel = window.getSelection?.();
     if (sel && !sel.isCollapsed) return;
     const pos = await _lineAtPoint(e.clientX, e.clientY);
-    if (!pos) return;
-    if (_reading) {
-      const rp = _readPos(pos);
-      if (rp?.sentences.length) {
-        _navSeq++;
-        Object.assign(_reading, rp);
-        _speakCurrent();
-      }
-    } else {
-      _cur = pos;
-      refreshReadingTools();
-    }
+    const rp = pos && _readPos(pos);
+    if (!_reading || !rp?.sentences.length) return;
+    _navSeq++;
+    Object.assign(_reading, rp);
+    _speakCurrent();
   });
 
-  // Keep the overlay on the text while scrolling; a lost spotlight picks up again.
-  let scrollFrame = 0;
-  _container.addEventListener('scroll', () => {
-    refreshReadingTools();
-    if (scrollFrame || _mode === 'off' || _reading) return;
-    scrollFrame = requestAnimationFrame(async () => {
-      scrollFrame = 0;
-      if (_pointer && (_mode === 'ruler' || _mode === 'line')) {
-        const pos = await _lineAtPoint(_pointer.x, _pointer.y);
-        if (pos) { _cur = pos; refreshReadingTools(); return; }
-      }
-      if (!_isOnScreen(_cur)) {
-        const pos = await _lineNear(0.35);
-        if (pos) { _cur = pos; refreshReadingTools(); }
-      }
-    });
-  }, { passive: true });
-  window.addEventListener('resize', refreshReadingTools);
-  const later = () => requestAnimationFrame(() => requestAnimationFrame(refreshReadingTools));
-  // A document opened with a focus aid already on: start it near the top of the view
-  // (after the reading position has been restored).
-  ctx.eventBus.on('pagesinit', () => setTimeout(async () => {
-    if (_mode === 'off' || _cur) return;
-    const pos = await _lineNear(0.35);
-    if (pos && !_cur) { _cur = pos; refreshReadingTools(); }
-  }, 600));
+  window.addEventListener('resize', () => refreshReadingTools(true));
+  const later = () => requestAnimationFrame(() => requestAnimationFrame(() => refreshReadingTools(true)));
   for (const evt of ['scalechanging', 'rotationchanging', 'spreadmodechanged', 'scrollmodechanged', 'pagesinit', 'pagerendered']) {
     ctx.eventBus.on(evt, later);
   }

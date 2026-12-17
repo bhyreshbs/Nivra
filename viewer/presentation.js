@@ -1,6 +1,8 @@
 /**
  * Presentation mode (key F, or the side toolbar): the document full screen, one
- * page at a time, fitted to the screen, with the toolbars out of the way.
+ * page at a time, fitted to the page area. The toolbars and the thumbnails stay,
+ * so every control is still at hand; taps, swipes and the wheel turn pages only
+ * over the page area.
  *
  * Next page:     → ↓ Page Down Space Enter N, a tap or click on the right two thirds,
  *                a swipe to the left, or the mouse wheel
@@ -10,7 +12,8 @@
  * Esc or F:      leave
  *
  * Nothing is saved while presenting: the scroll mode, two-page view and zoom from
- * before are put back on leaving.
+ * before are put back on leaving, unless the reader changed one of them from the
+ * toolbar while presenting, which then stays.
  */
 
 const SCROLL_PAGE = 3;   // pdfjsViewer.ScrollMode.PAGE
@@ -28,6 +31,7 @@ let _wheelAt = 0;
 let _down = null;
 let _counter = null;
 let _exitBtn = null;
+let _fitted = false;     // page-fit was set by us (and not changed since)
 
 export function isPresenting() { return _on; }
 
@@ -39,7 +43,7 @@ export function togglePresentation() {
 function _fit() {
   requestAnimationFrame(() => {
     const v = ctx.getViewer();
-    if (_on && v) v.currentScaleValue = 'page-fit';
+    if (_on && v && _fitted) v.currentScaleValue = 'page-fit';
   });
 }
 
@@ -60,6 +64,7 @@ export async function startPresentation() {
   v.scrollMode = SCROLL_PAGE;
   v.spreadMode = SPREAD_NONE;
   v.currentPageNumber = page;
+  _fitted = true;
   _fit();
 
   try {
@@ -87,12 +92,15 @@ export function stopPresentation() {
   const v = ctx.getViewer();
   if (v && _saved) {
     const page = v.currentPageNumber;
-    v.scrollMode = _saved.scrollMode;
-    v.spreadMode = _saved.spreadMode;
-    v.currentScaleValue = _saved.scale;
+    // Put back only what presenting changed; a choice made from the toolbar
+    // while presenting stays.
+    if (v.scrollMode === SCROLL_PAGE) v.scrollMode = _saved.scrollMode;
+    if (v.spreadMode === SPREAD_NONE) v.spreadMode = _saved.spreadMode;
+    if (_fitted && v.currentScaleValue === 'page-fit') v.currentScaleValue = _saved.scale;
     v.currentPageNumber = page;
   }
   _saved = null;
+  _fitted = false;
   ctx.onState?.();
 }
 
@@ -146,9 +154,11 @@ function _wake() {
 }
 
 // ── Input ─────────────────────────────────────────────────────────────────────
+/** Taps, swipes and the wheel turn pages only on the page area, not on controls. */
 function _isControl(el) {
-  return !!el?.closest?.('a, button, input, select, textarea, label, [contenteditable="true"], ' +
-    '.annotationLayer section, #read-aloud-bar, #present-exit');
+  if (!el?.closest?.('#viewerContainer')) return true;
+  return !!el.closest('a, button, input, select, textarea, label, [contenteditable="true"], ' +
+    '.annotationLayer section');
 }
 
 function _onKey(e) {
@@ -196,7 +206,7 @@ function _onPointerUp(e) {
 }
 
 function _onWheel(e) {
-  if (!_on || e.ctrlKey) return;
+  if (!_on || e.ctrlKey || _isControl(e.target)) return;
   e.preventDefault();
   const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
   if (Math.abs(delta) < 4 || e.timeStamp - _wheelAt < WHEEL_GAP_MS) return;
@@ -220,5 +230,15 @@ export function initPresentation(context) {
       stopPresentation();                     // Esc / F11 / the browser's own exit
     }
   });
-  window.addEventListener('resize', () => { if (_on) _fit(); });
+  // Refit when the page area changes size: window, full screen, thumbnails shown or hidden.
+  const container = document.getElementById('viewerContainer');
+  if (container && typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => { if (_on) _fit(); }).observe(container);
+  } else {
+    window.addEventListener('resize', () => { if (_on) _fit(); });
+  }
+  // A zoom picked while presenting (toolbar, Ctrl +/−) is kept: stop refitting.
+  ctx.eventBus?.on('scalechanging', ({ presetValue }) => {
+    if (_on && presetValue !== 'page-fit') _fitted = false;
+  });
 }

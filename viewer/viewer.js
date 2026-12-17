@@ -54,7 +54,7 @@ import { addRecent } from '../settings/recent.js';
 import { takeFile } from '../settings/handoff.js';
 import { binaryDataOptions } from './binary-data.js';
 import {
-  initReadingTools, resetReadingTools, setFocusAid, cycleFocusAid, getFocusAid, focusAidStep,
+  initReadingTools, resetReadingTools,
   toggleReadAloud, startReadAloud, stopReadAloud, isReadingAloud, canReadAloud,
 } from './reading-tools.js';
 import { initPresentation, togglePresentation, isPresenting } from './presentation.js';
@@ -83,7 +83,6 @@ const POPOVERS = {
   appearance: 'appearance-popover',
   search:     'search-overlay',
   viewSize:   'view-size-popover',
-  focus:      'focus-popover',
 };
 let _openPopover = null;
 const VIEW_SIZE_LABELS = new Map([
@@ -109,9 +108,6 @@ function _openPopoverFn(name, event) {
     if (name === 'viewSize') {
       document.getElementById('btn-view-size')?.setAttribute('aria-expanded', 'true');
     }
-    if (name === 'focus') {
-      document.getElementById('btn-focus')?.setAttribute('aria-expanded', 'true');
-    }
     if (name === 'search') {
       const focusInput = () => {
         const input = document.getElementById('find-input');
@@ -128,7 +124,6 @@ function _closeAll() {
   Object.values(POPOVERS).forEach(id =>
     document.getElementById(id)?.classList.remove('active'));
   document.getElementById('btn-view-size')?.setAttribute('aria-expanded', 'false');
-  document.getElementById('btn-focus')?.setAttribute('aria-expanded', 'false');
   _openPopover = null;
 }
 
@@ -665,7 +660,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   pdfLinkService.setViewer(pdfViewer);
 
-  // Focus aids, read aloud and presentation mode (see their modules).
+  // Read aloud and presentation mode (see their modules).
   const toolsContext = {
     getViewer: () => pdfViewer,
     getDoc:    () => pdfDoc,
@@ -886,14 +881,6 @@ function _setupUI() {
     _closeAll();
     _toggleShortcuts();
   });
-  document.getElementById('btn-focus')?.addEventListener('click',
-    e => _openPopoverFn('focus', e));
-  document.querySelectorAll('#focus-popover [data-focus-aid]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setFocusAid(btn.dataset.focusAid);
-      _closeAll();
-    });
-  });
   document.getElementById('btn-read-aloud')?.addEventListener('click', () => {
     _closeAll();
     if (isReadingAloud()) stopReadAloud();
@@ -1003,9 +990,6 @@ function _setupUI() {
     } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'r' || e.key === 'R')) {
       e.preventDefault();
       _rotateClockwise();
-    } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'l' || e.key === 'L')) {
-      e.preventDefault();
-      cycleFocusAid();
     } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'a' || e.key === 'A')) {
       e.preventDefault();
       toggleReadAloud();
@@ -1021,8 +1005,6 @@ function _setupUI() {
         // These keys step one page. Without preventDefault the browser ALSO
         // scrolls the container by its own amount, so every press moved twice.
         e.preventDefault();
-        // With a focus aid on, ↓ / ↑ move it one line (or paragraph) instead.
-        if (e.key.startsWith('Arrow') && focusAidStep(next ? 1 : -1)) return;
         document.getElementById(next ? 'btn-page-next' : 'btn-page-prev')?.click();
       }
     }
@@ -1031,15 +1013,6 @@ function _setupUI() {
 
 /** Toolbar buttons of the reading tools show what is on. */
 function _updateReadingButtons() {
-  const aid = getFocusAid();
-  const focusBtn = document.getElementById('btn-focus');
-  focusBtn?.setAttribute('aria-pressed', String(aid !== 'off'));
-  focusBtn?.classList.toggle('is-on', aid !== 'off');
-  document.querySelectorAll('#focus-popover [data-focus-aid]').forEach(btn => {
-    const active = btn.dataset.focusAid === aid;
-    btn.classList.toggle('is-active', active);
-    btn.setAttribute('aria-checked', String(active));
-  });
   const readBtn = document.getElementById('btn-read-aloud');
   if (readBtn) {
     const reading = isReadingAloud();

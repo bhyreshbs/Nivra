@@ -37,7 +37,6 @@ Nivra opens PDFs in a fast, local viewer that makes them easier on your eyes —
 - Keyboard shortcuts: D flips between Original and your look, ? lists them all (Ctrl+F search, Ctrl+B sidebar, R rotate, Ctrl+P print)
 - Schedule: switch to Night in the evening and back to Reading in the morning, or follow your system's dark mode
 - Recent files in the popup, kept only on your device
-- Focus aids: a reading ruler, a line highlight, or dim everything except the paragraph you are reading
 - Read aloud with your browser's built-in voices, spoken on your device
 - Presentation mode: full screen, one page at a time, turned with arrow keys or a tap
 

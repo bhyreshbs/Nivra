@@ -195,13 +195,12 @@ test('the D key look keeps a valid non-Original look only', async () => {
 test('reading tool settings are sanitized', async () => {
   store.nivraPrefs = { focusAid: 'paragraph', speechRate: 1.4, speechVoice: 'Local voice', speechOnline: true };
   let p = await prefs.loadPrefs();
-  assert.equal(p.focusAid, 'paragraph');
+  assert.equal('focusAid' in p, false, 'the removed focus-aid setting is dropped');
   assert.equal(p.speechRate, 1.4);
   assert.equal(p.speechVoice, 'Local voice');
   assert.equal(p.speechOnline, true);
-  store.nivraPrefs = { focusAid: 'zoom', speechRate: 9, speechVoice: 42, speechOnline: 'yes' };
+  store.nivraPrefs = { speechRate: 9, speechVoice: 42, speechOnline: 'yes' };
   p = await prefs.loadPrefs();
-  assert.equal(p.focusAid, 'off');
   assert.equal(p.speechRate, 2);
   assert.equal(p.speechVoice, '');
   assert.equal(p.speechOnline, false, 'online voices only on an explicit true');
