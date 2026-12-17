@@ -58,7 +58,7 @@ pdf, dark mode, pdf viewer, night mode, invert, reader, accessibility
 ---
 
 ## Microsoft Edge: notes for certification (paste into "Notes for certification")
-Nivra replaces the browser's built-in PDF viewer by redirecting navigations to .pdf URLs (declarativeNetRequest) to its own viewer page, which renders the file with a bundled copy of PDF.js (Apache-2.0). `host_permissions` are limited to URLs ending in .pdf (http, https, file) — needed to read the document. `storage` holds user settings; `activeTab` lets the popup detect a PDF in the current tab. No remote code, no network requests other than the user's own PDF download, no analytics. `wasm-unsafe-eval` in the CSP is required by PDF.js's WebAssembly image decoders (JPEG2000/JBIG2/color management).
+Nivra replaces the browser's built-in PDF viewer by redirecting navigations to .pdf URLs (declarativeNetRequest) to its own viewer page, which renders the file with a bundled copy of PDF.js (Apache-2.0). `host_permissions` are limited to URLs ending in .pdf (http, https, file) — needed to read the document. `storage` holds user settings; `activeTab` lets the popup detect a PDF in the current tab. No remote code, no network requests other than the user's own PDF download and one GET of the static file bhyreshbs.github.io/Nivra/version.json when the popup opens ("update available" notice, no identifiers), no analytics. Read aloud (since 1.7.5) uses the browser's built-in speechSynthesis with on-device voices only, unless the user turns on online voices in the read-aloud bar. `wasm-unsafe-eval` in the CSP is required by PDF.js's WebAssembly image decoders (JPEG2000/JBIG2/color management).
 
 On first install Nivra opens a static welcome page and a small setup window (an extension page that shows whether "Allow access to file URLs" is on); after an update it opens a static "what's new" page; and it registers an uninstall URL for a static goodbye page. The three pages are on bhyreshbs.github.io/Nivra (hosted by GitHub Pages). Only the extension version and browser family are in the URL; there are no analytics. On Edge a `tabs.onUpdated` fallback redirects tabs that still show a .pdf URL; it uses the existing host permissions and adds none.
 
@@ -96,7 +96,7 @@ Free. Sign in at https://addons.mozilla.org/developers/, **Submit a New Add-on**
   cd ../nivra-amo && npm ci && npm run build && npm run package:firefox
   ```
   Upload `../nivra-amo/nivra-firefox-<version>.zip` and `nivra-source-<version>.zip`.
-- Run `npx web-ext lint --source-dir dist-firefox` first. Expected: 0 errors and 4 `UNSAFE_VAR_ASSIGNMENT` warnings, all inside unmodified PDF.js files (`pdfjs/build/pdf.mjs`, `pdfjs/build/pdf.worker.mjs`, `pdfjs/web/pdf_viewer.mjs` ×2).
+- Run `npx web-ext lint --source-dir dist-firefox` first. Expected (1.7.5): 0 errors and 9 warnings: 4 `UNSAFE_VAR_ASSIGNMENT` inside unmodified PDF.js files (`pdfjs/build/pdf.mjs`, `pdfjs/build/pdf.worker.mjs`, `pdfjs/web/pdf_viewer.mjs` ×2); 1 for `import()` of the bundled pdf-lib file in `transformations/vector-export.js`; 2 × `runtime.requestUpdateCheck` (`popup/popup.js`) and 2 × `extension.inIncognito` (`viewer/viewer.js`), both feature-detected and unused on Firefox.
 - Privacy policy: https://bhyreshbs.github.io/Nivra/privacy.html. Support email: support@bhyresh.me. Homepage: https://bhyresh.me.
 - Licence: choose the one in `LICENSE`.
 
@@ -112,10 +112,12 @@ Permissions:
 - CSP `wasm-unsafe-eval`: required by PDF.js's WebAssembly image decoders (JPEG2000, JBIG2, colour management), all shipped in pdfjs/web/wasm/. No remote code, no eval.
 - No data collection (data_collection_permissions: none). The only network requests are the user's own PDF downloads and, when the popup opens, one GET of the static file https://bhyreshbs.github.io/Nivra/version.json (cached 6 hours, no identifiers sent) to show an "update available" notice. On first install a setup window (setup/setup.html, an extension page that asks the user to allow site access) and a static welcome page are opened; after an update a static "what's new" page is opened; an uninstall URL is set. The static pages are on bhyreshbs.github.io/Nivra (GitHub Pages); the URLs carry only the version, the previous version (update page) and b=firefox.
 
+Read aloud (since 1.7.5) uses the page's own speechSynthesis (Web Speech API) with voices installed on the device; no permission is used and no text is sent anywhere by Nivra. Presentation mode uses the Fullscreen API.
+
 Local files: Firefox does not expose file:// URLs to webRequest or to extension pages, so local PDFs stay in Firefox's viewer. Users can open one in Nivra by dropping it on the popup (read as a File and handed to the viewer through IndexedDB).
 
 Third-party code (unmodified, verifiable against npm):
-- pdfjs-dist 6.2.108 (Apache-2.0): pdfjs/build/pdf.mjs, pdfjs/build/pdf.worker.mjs, pdfjs/web/pdf_viewer.mjs, pdf_viewer.css, images, cmaps, standard_fonts, wasm, iccs. The 4 linter warnings are inside these files.
+- pdfjs-dist 6.2.108 (Apache-2.0): pdfjs/build/pdf.mjs, pdfjs/build/pdf.worker.mjs, pdfjs/web/pdf_viewer.mjs, pdf_viewer.css, images, cmaps, standard_fonts, wasm, iccs. 4 of the linter warnings are inside these files. The others: transformations/vector-export.js imports the bundled vendor/pdf-lib file (a constant extension URL, not remote code); popup/popup.js calls runtime.requestUpdateCheck and viewer/viewer.js reads extension.inIncognito only when they exist, so on Firefox those lines do nothing.
 - @fontsource/inter 5.3.0 (OFL-1.1): viewer/fonts/inter/.
 - pdf-lib 1.17.1 (MIT): vendor/pdf-lib/pdf-lib.esm.min.mjs is node_modules/pdf-lib/dist/pdf-lib.esm.min.js renamed (.mjs so it loads as a module), plus its LICENSE. Used only to write the "download in this mode" file.
 - viewer/viewer.css is generated by Tailwind CSS 4.3.3 from viewer/input.css.
