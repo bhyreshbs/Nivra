@@ -162,6 +162,8 @@ h2 .tag { vertical-align: middle; margin-left: .5rem; }
 }
 .steps strong { color: var(--fg); }
 
+[hidden] { display: none !important; }
+
 .callout {
   display: flex; gap: .8rem; margin: 1.2rem 0; padding: 1rem 1.2rem; border-radius: 16px;
   background: rgba(255,190,80,.07); border: 1px solid rgba(255,190,80,.28); color: var(--fg-dim); font-size: .95rem;

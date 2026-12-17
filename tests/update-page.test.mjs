@@ -95,6 +95,19 @@ test('update.html shows the Firefox note instead of the file-URL note on Firefox
   assert.equal(p.el['ff-note'].hidden, false);
 });
 
+test('update.html without ?v= shows the newest release, and its static heading is current', () => {
+  const p = runUpdatePage('', 'Chrome/147');
+  assert.equal(p.el.ver.textContent, '1.7.1', 'first release in the list');
+  assert.equal(p.releases[0].style.borderColor, undefined, 'nothing highlighted without ?v=');
+  const html = read('docs/update.html');
+  const version = JSON.parse(read('manifest.json')).version;
+  assert.match(html, new RegExp('<span id="ver">' + version.replace(/\./g, '\\.') + '</span>'));
+});
+
+test('the site stylesheet lets the hidden attribute win over display rules', () => {
+  assert.match(read('docs/nivra.css'), /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+});
+
 test('update.html ignores junk in the version parameters', () => {
   const p = runUpdatePage('?v=1.7.1<script>&from=%3Cimg%3E', 'Chrome/147');
   assert.equal(p.el.ver.textContent, '1.7.1');

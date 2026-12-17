@@ -26,7 +26,7 @@
 <main class="wrap">
   <header class="hero">
     <span class="eyebrow rise"><i></i> Updated</span>
-    <h1 class="rise d1">Nivra <span id="ver">1.7.4</span> is here</h1>
+    <h1 class="rise d1">Nivra <span id="ver">1.7.5</span> is here</h1>
     <p class="lead rise d2" id="lead">Here is what changed in this update. Your settings were kept.</p>
   </header>
 
@@ -111,13 +111,17 @@
     var b = q.get('b');
     var ua = navigator.userAgent, url = 'chrome://extensions';
 
-    if (v) document.getElementById('ver').textContent = v;
+    // Without ?v= (opened from the site menu) show the newest release on this page,
+    // so the heading never lags behind the list.
+    var releases = document.querySelectorAll('.release');
+    var newest = releases.length ? releases[0].getAttribute('data-v') : '';
+    document.getElementById('ver').textContent = v || newest;
     if (v && from && from !== v) {
       document.getElementById('lead').textContent = 'Updated from ' + from + '. Here is what changed. Your settings were kept.';
     }
 
     // Highlight the release just installed; older ones stay listed for users coming from far back.
-    Array.prototype.forEach.call(document.querySelectorAll('.release'), function (el) {
+    Array.prototype.forEach.call(releases, function (el) {
       if (v && el.getAttribute('data-v') === v) el.style.borderColor = 'rgba(139,123,255,.6)';
     });
 
