@@ -140,9 +140,10 @@ export function imageOpsToRects(imageOps, viewport) {
  *
  * @param {Array<{ctm:number[], opIndex?:number}>} imageOps
  * @param {PageViewport} viewport
+ * @param {number} [minPx] — skip images smaller than this (CSS px); 0 keeps all
  * @returns {Array<{points:Array<{x:number,y:number}>, bounds:{x:number,y:number,width:number,height:number}, opIndex?:number}>}
  */
-export function imageOpsToQuads(imageOps, viewport) {
+export function imageOpsToQuads(imageOps, viewport, minPx = MIN_IMAGE_PX) {
   const vt  = viewport.transform;   // PDF user space → CSS px
   const vpW = viewport.width;
   const vpH = viewport.height;
@@ -169,7 +170,7 @@ export function imageOpsToQuads(imageOps, viewport) {
     const w = Math.max(...xs) - x;
     const h = Math.max(...ys) - y;
 
-    if (w < MIN_IMAGE_PX || h < MIN_IMAGE_PX) continue;
+    if (w < minPx || h < minPx) continue;
 
     // Clamp bounds to viewport with a tiny float margin but keep the exact quad.
     const cx = Math.max(-1, x);

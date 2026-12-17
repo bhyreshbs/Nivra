@@ -474,6 +474,9 @@
   .px-0\.5 {
     padding-inline: calc(var(--spacing) * 0.5);
   }
+  .px-2 {
+    padding-inline: calc(var(--spacing) * 2);
+  }
   .px-2\.5 {
     padding-inline: calc(var(--spacing) * 2.5);
   }
@@ -491,6 +494,9 @@
   }
   .py-1 {
     padding-block: var(--spacing);
+  }
+  .py-1\.5 {
+    padding-block: calc(var(--spacing) * 1.5);
   }
   .py-2 {
     padding-block: calc(var(--spacing) * 2);
@@ -577,6 +583,9 @@
   }
   .text-white {
     color: var(--color-white);
+  }
+  .lowercase {
+    text-transform: lowercase;
   }
   .uppercase {
     text-transform: uppercase;
@@ -995,6 +1004,9 @@
   #viewerWrapper.mode-smart-dark .page {
     background: #141414 !important;
     box-shadow: 0 4px 32px rgba(0,0,0,0.7) !important;
+  }
+  #viewerWrapper.mode-paper .page {
+    background: var(--nivra-paper-bg, #f4ecd8) !important;
   }
   .nivra-image-overlay {
     position: absolute;

@@ -482,7 +482,13 @@ button:focus-visible, input:focus-visible, .view-size-option:focus-visible {
     visibility 0.28s,
     transform 0.45s var(--nv-ease);
 }
-#appearance-popover { transform-origin: bottom right; }
+#appearance-popover {
+  transform-origin: bottom right;
+  /* Seven modes + the colour pickers: scroll instead of running off short windows */
+  max-height: calc(100vh - 88px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
 #view-size-popover  { transform-origin: bottom center; }
 #search-overlay     { transform-origin: right center; }
 
@@ -492,6 +498,8 @@ button:focus-visible, input:focus-visible, .view-size-option:focus-visible {
 #mode-grid .mode-card:nth-child(3) { animation-delay: 0.12s !important; }
 #mode-grid .mode-card:nth-child(4) { animation-delay: 0.16s !important; }
 #mode-grid .mode-card:nth-child(5) { animation-delay: 0.20s !important; }
+#mode-grid .mode-card:nth-child(6) { animation-delay: 0.24s !important; }
+#mode-grid .mode-card:nth-child(7) { animation-delay: 0.28s !important; }
 
 /* 5c. Buttons: lift on hover, squash on press, icon wiggle */
 .toolbar-btn, .icon-action, #btn-view-size, #btn-appearance, #btn-two-page-view,
@@ -871,9 +879,48 @@ button:focus-visible, input:focus-visible, .view-size-option:focus-visible {
   box-shadow: none;
   border-radius: 0;
 }
-#viewerWrapper.mode-smart-dark .thumbnail-item:not(.nivra-smart-dark-skip) canvas.nivra-image-overlay {
+#viewerWrapper.mode-smart-dark .thumbnail-item:not(.nivra-smart-dark-skip) canvas.nivra-image-overlay,
+#viewerWrapper.mode-paper .thumbnail-item:not(.nivra-smart-dark-skip) canvas.nivra-image-overlay {
   display: block;
 }
+
+/* Custom colours: preset swatches (coloured from JS) and the two pickers */
+#custom-colors:not([hidden]) { animation: nv-fade 0.3s ease-out; }
+.color-preset {
+  flex: 1 1 0;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.14);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.25s var(--nv-ease), box-shadow 0.25s ease, border-color 0.2s ease;
+}
+.color-preset:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.4); }
+.color-preset:active { transform: scale(0.94); transition-duration: 0.08s; }
+.color-preset.active {
+  border-color: rgba(255,255,255,0.85);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 0 14px rgba(255,255,255,0.18);
+}
+.color-field { background: rgba(255,255,255,0.04); transition: border-color 0.2s ease, background-color 0.2s ease; }
+.color-field:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.3) !important; color: #fff; }
+.color-field input[type=color] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.color-field input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+.color-field input[type=color]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.color-field input[type=color]::-moz-color-swatch { border: 0; border-radius: 5px; }
 
 /* "Remember for this site" */
 #site-pref-toggle { accent-color: #efe6d2; width: 13px; height: 13px; cursor: pointer; }

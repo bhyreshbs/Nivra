@@ -69,4 +69,11 @@ if (fs.existsSync(iccsSrc)) {
   fs.cpSync(iccsSrc, iccsDest, { recursive: true });
 }
 
+// pdf-lib (MIT): rewrites the document for "Download in this mode" so pages keep
+// their vector text (transformations/vector-export.js loads it on demand).
+const pdfLibDest = path.join(__dirname, 'vendor', 'pdf-lib');
+fs.mkdirSync(pdfLibDest, { recursive: true });
+fs.copyFileSync(path.join(__dirname, 'node_modules', 'pdf-lib', 'dist', 'pdf-lib.esm.min.js'), path.join(pdfLibDest, 'pdf-lib.esm.min.mjs'));
+fs.copyFileSync(path.join(__dirname, 'node_modules', 'pdf-lib', 'LICENSE.md'), path.join(pdfLibDest, 'LICENSE'));
+
 console.log('Build dependencies copied successfully.');

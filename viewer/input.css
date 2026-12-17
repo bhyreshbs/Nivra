@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* "sepia" is a mode name in the JS, not a utility: never generate a .sepia filter class. */
+@source not inline("sepia");
 
 /* =========================================
    Nivra Design Tokens — DARK UI by default
@@ -363,6 +365,12 @@
   #viewerWrapper.mode-smart-dark .page {
     background: #141414 !important;
     box-shadow: 0 4px 32px rgba(0,0,0,0.7) !important;
+  }
+
+  /* Sepia / Custom colours: the same pipeline, with the paper filter
+     (transformations/paper.js). Until a page paints, it shows its paper colour. */
+  #viewerWrapper.mode-paper .page {
+    background: var(--nivra-paper-bg, #f4ecd8) !important;
   }
 
   /*

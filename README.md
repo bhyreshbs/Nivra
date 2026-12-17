@@ -2,7 +2,7 @@
 
 **Make documents easier on your eyes.**
 
-Nivra is a local-first browser extension (Microsoft Edge, Chrome, Opera and other Chromium browsers, plus a Firefox build) that replaces the standard PDF viewing experience with a real-time visual transformation layer — Smart Dark, True Invert, Grayscale, High Contrast, Brightness, and Contrast — without ever modifying the original file.
+Nivra is a local-first browser extension (Microsoft Edge, Chrome, Opera and other Chromium browsers, plus a Firefox build) that replaces the standard PDF viewing experience with a real-time visual transformation layer — Smart Dark, True Invert, Grayscale, High Contrast, Sepia, Custom colours, Brightness, and Contrast — without ever modifying the original file.
 
 > Open. Transform. Read.
 > No upload. No conversion. No modification.
@@ -142,6 +142,7 @@ Key implementation notes:
 |---|---|
 | Extension platform | Manifest V3 (Edge / Chrome) |
 | PDF rendering | [PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0) |
+| PDF export | [pdf-lib](https://github.com/Hopding/pdf-lib) 1.17.1 (MIT), loaded only when downloading |
 | Interception | `declarativeNetRequest` |
 | Visual transforms | CSS filters on each page's canvas layer + a photo-restoring overlay (Smart Dark) |
 | Preferences storage | `chrome.storage.local` (no backend); one-shot file hand-off via IndexedDB |
@@ -224,6 +225,8 @@ To open PDFs saved on your computer by double-clicking, also enable **"Allow acc
 | **True Invert** | Literal `R'=255-R, G'=255-G, B'=255-B` inversion |
 | **Grayscale** | Full desaturation |
 | **High Contrast** | Maximizes text/background/border separation |
+| **Sepia** | Warm paper with soft brown ink; photos keep their real colours |
+| **Custom** | Your own page background and text colours (pickers + presets such as Warm night and Amber) |
 | **Brightness / Contrast** | Real-time sliders, independent of mode |
 
 ### Smart Dark engine (implemented)
@@ -262,7 +265,9 @@ Developer flags (never shown in production UI):
 - `localStorage['nivra.smartDark.preserveImages'] = 'false'` — disables image
   preservation (images invert with the page).
 
-Print and "Download transformed PDF" use the current mode, brightness and contrast, rendered on your device. Switch to **Original** first for an ink-friendly printout.
+Print and "Download transformed PDF" use the current mode, brightness and contrast, rendered on your device. Switch to **Original** first for an ink-friendly printout. In Chrome, Edge and Opera, print hands the same vector copy as the download to the browser's own PDF viewer (a hidden frame), so printed text is sharp. Firefox, a browser whose PDF viewer is turned off, and encrypted files print page images instead, at 300 dpi (200 dpi above 50 pages, 150 dpi above 200).
+
+The download keeps the PDF's own text and vector graphics: every page's original content is wrapped in a Form XObject and recoloured with PDF blend modes (`transformations/vector-plan.js` holds the maths, `transformations/vector-export.js` rewrites the file with pdf-lib). Text stays sharp at any zoom and stays selectable; links and bookmarks are kept. Highlights, underlines, ink, shapes, stamps and note icons are painted into the page so they are recoloured with it, as on screen; the annotations themselves stay (with their comments and popups) but get an empty appearance so the reader does not draw them a second time. Links and form fields are left as they are. Encrypted or damaged files fall back to 300 dpi page images.
 
 Performance: the invert is a CSS filter on a per-page compositor layer; Smart Dark reads one small downscaled snapshot per page. On machines with ≤4 cores or ≤4 GB RAM the viewer drops backdrop blur and ambient animations (`perf-lite`).
 

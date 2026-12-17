@@ -118,7 +118,8 @@ Notes:
 | Privacy policy (source and published page) | `PRIVACY.md`, `docs/privacy.html` (GitHub Pages from `/docs`) |
 | Logo, store images, promo tile | `assets/`, `logo.html` (`node make-promo-shot.js` regenerates the helper) |
 | Contact address | `support@bhyresh.me` (Cloudflare Email Routing → owner's inbox) |
-| Licences | `LICENSE`; PDF.js (Apache-2.0) and Inter (OFL-1.1) keep their own notices in the package |
+| Licences | `LICENSE`; PDF.js (Apache-2.0), Inter (OFL-1.1) and pdf-lib (MIT, `vendor/pdf-lib/LICENSE`) keep their own notices in the package |
+| Vector download (pdf-lib, copied to `vendor/pdf-lib/` by `build.js`) | `transformations/vector-export.js`, `transformations/vector-plan.js` (tests: `tests/vector-plan.test.mjs`, `tests/vector-export.test.mjs`) |
 
 ## When something breaks
 

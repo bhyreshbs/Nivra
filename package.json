@@ -17,6 +17,7 @@
   "type": "commonjs",
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.2.108"
   },
   "devDependencies": {

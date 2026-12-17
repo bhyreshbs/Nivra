@@ -40,9 +40,11 @@ import {
   getState       as veGetState,
   applyState    as veApplyState,
 } from '../transformations/visual-engine.js';
-import { exportTransformedPdf, renderPagesForOutput } from '../transformations/pdf-export.js';
+import { exportTransformedPdf, exportVectorCopy, renderPagesForOutput } from '../transformations/pdf-export.js';
+import { isFirefox } from '../shared/browser.js';
 import {
   loadPrefs, savePrefs, PROFILES, getSiteAppearance, setSiteAppearance,
+  getReadingPosition, setReadingPosition,
 } from '../settings/preferences.js';
 import { takeFile } from '../settings/handoff.js';
 import { binaryDataOptions } from './binary-data.js';
@@ -236,6 +238,49 @@ let _sitePinned = false;
 
 const LOCAL_FILES_KEY = 'local files';
 
+// ─── Resume where you left off ────────────────────────────────────────────────
+// The reading position is saved per document (by its PDF fingerprint) as the
+// user scrolls, and restored when the same PDF is opened again, unless the link
+// itself asks for a page (#page=N).
+let _fingerprint = '';
+let _resumeAt = null;         // {page, left, top} to restore once pages exist
+let _positionLive = false;    // false until the start position is set: don't save page 1 over it
+let _pendingPosition = null;
+let _positionTimer = 0;
+
+function _queuePositionSave(location) {
+  if (!_positionLive || !_fingerprint || !location) return;
+  _pendingPosition = { page: location.pageNumber, left: location.left, top: location.top };
+  clearTimeout(_positionTimer);
+  _positionTimer = setTimeout(_flushPositionSave, 1000);
+}
+
+function _flushPositionSave() {
+  clearTimeout(_positionTimer);
+  if (!_pendingPosition) return;
+  setReadingPosition(_fingerprint, _pendingPosition);
+  _pendingPosition = null;
+}
+
+/** Scroll to the saved spot (runs after the zoom and two-page layout are applied). */
+function _restoreReadingPosition() {
+  const at = _resumeAt;
+  _resumeAt = null;
+  if (at && pdfViewer?.pagesCount) {
+    const pageNumber = Math.min(at.page, pdfViewer.pagesCount);
+    pdfViewer.scrollPageIntoView({
+      pageNumber,
+      destArray: [null, { name: 'XYZ' }, at.left, at.top, null],
+      ignoreDestinationZoom: true,
+    });
+    if (pageNumber > 1) {
+      const toast = _showToast(`Resumed on page ${pageNumber} of ${pdfViewer.pagesCount}`);
+      setTimeout(() => toast.hide(), 2500);
+    }
+  }
+  _positionLive = true;
+}
+
 /**
  * What a pinned look is keyed by: the hostname of an http(s) PDF, or one shared
  * "local files" entry for file:// PDFs and files picked in the popup.
@@ -271,8 +316,7 @@ function _setupSitePref() {
   box.addEventListener('change', () => {
     _sitePinned = box.checked;
     if (_sitePinned) {
-      const { mode, brightness, contrast } = veGetState();
-      setSiteAppearance(_siteHost, { mode, brightness, contrast });
+      setSiteAppearance(_siteHost, veGetState());
     } else {
       setSiteAppearance(_siteHost, null);
     }
@@ -408,9 +452,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (_initialPage) {
       pdfViewer.currentPageNumber = Math.min(_initialPage, pdfViewer.pagesCount);
       _initialPage = 0;
+    } else if (_resumeAt) {
+      pdfViewer.currentPageNumber = Math.min(_resumeAt.page, pdfViewer.pagesCount);
     }
     _setTwoPageView(!!_prefs?.twoPage, { preservePage: true });
+    // _setTwoPageView jumps to the top of the page on the next frame; the saved
+    // spot within the page is restored on the frame after it.
+    requestAnimationFrame(() => requestAnimationFrame(_restoreReadingPosition));
     _refreshThumbnailObservation();
+  });
+
+  eventBus.on('updateviewarea', ({ location }) => _queuePositionSave(location));
+  window.addEventListener('pagehide', _flushPositionSave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') _flushPositionSave();
   });
 
   eventBus.on('scalechanging', ({ presetValue, scale }) => {
@@ -491,6 +546,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Fonts, CMaps, WASM decoders, ICC profile (see binary-data.js for the Opera layout).
       ...binaryDataOptions(pdfjsUrl),
     });
+
+    // Where this document was last left off (skipped when the link names a page).
+    _fingerprint = pdfDoc.fingerprints?.[0] || '';
+    if (!_initialPage) _resumeAt = await getReadingPosition(_fingerprint);
 
     // Tell visual engine which document is loaded (clears operator cache, etc.)
     veSetDocument(pdfDoc);
@@ -1122,6 +1181,8 @@ const MODE_LABELS = {
   'grayscale':     'Grayscale',
   'high-contrast': 'High Contrast',
   'original':      'Original',
+  'sepia':         'Sepia',
+  'custom':        'Custom',
 };
 let _exporting = false;
 
@@ -1163,22 +1224,98 @@ async function _downloadTransformed() {
 }
 
 // ─── Print ────────────────────────────────────────────────────────────────────
+// Prints the CURRENT mode with the current brightness/contrast, as on screen.
+// Switch to Original first for an ink-friendly printout.
+//
+// First choice (Chrome, Edge, Opera): the same vector copy as "Download in this
+// mode", loaded into a hidden frame and printed by the browser's own PDF viewer,
+// so text is as sharp as the printer allows and highlights look as on screen.
+//
+// Otherwise (Firefox, the browser's PDF viewer turned off, encrypted files):
 // window.print() on the live viewer would print the toolbar plus whichever
 // pages PDF.js currently has in the DOM. Instead every page is rendered
 // offscreen into a print-only container (#nivra-print); @media print in
-// input.css hides everything else. Pages are rendered in the CURRENT mode with
-// the current brightness/contrast, exactly as on screen (same filters, dark
-// pages skipped, photos restored), at ~150 dpi. Switch to Original first for an
-// ink-friendly printout.
-const PRINT_SCALE    = 2.083;   // 72 pt × 2.083 ≈ 150 dpi
-const PRINT_MAX_SIDE = 3000;    // px, longest side
+// input.css hides everything else. Same filters as on screen (dark pages
+// skipped, photos restored), at up to 300 dpi.
+const PRINT_MAX_SIDE = 5000;    // px, longest side
+const PRINT_QUALITY  = 0.95;
 let _printing = false;
+let _printFrame = null;         // kept until the next print: removing it can cancel an open preview
+
+/** Page-image resolution: 300 dpi, less for long documents so memory stays reasonable. */
+function _printScale(numPages) {
+  const dpi = numPages <= 50 ? 300 : numPages <= 200 ? 200 : 150;
+  return dpi / 72;
+}
+
+function _clearPrintFrame() {
+  if (!_printFrame) return;
+  _printFrame.frame.remove();
+  URL.revokeObjectURL(_printFrame.url);
+  _printFrame = null;
+}
+
+/**
+ * Print the vector copy through the browser's PDF viewer. Resolves false when
+ * this browser cannot (the caller then prints page images); throws on failure.
+ */
+async function _printVector(toast) {
+  if (isFirefox() || !navigator.pdfViewerEnabled) return false;
+
+  const blob = await exportVectorCopy(pdfDoc, {
+    onProgress: (done, total) => toast.update(`Preparing page ${done} of ${total}…`),
+  });
+
+  _clearPrintFrame();
+  const url = URL.createObjectURL(blob);
+  const frame = document.createElement('iframe');
+  frame.title = 'Print copy';
+  frame.tabIndex = -1;
+  frame.setAttribute('aria-hidden', 'true');
+  Object.assign(frame.style, {
+    position: 'fixed', right: '0', bottom: '0', width: '1px', height: '1px',
+    border: '0', opacity: '0', pointerEvents: 'none',
+  });
+  _printFrame = { frame, url };
+
+  try {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('The PDF viewer did not load')), 20000);
+      frame.addEventListener('load', () => { clearTimeout(timer); resolve(); }, { once: true });
+      frame.src = url;
+      document.body.appendChild(frame);
+    });
+    // The browser's PDF viewer reports its document as application/pdf.
+    if (frame.contentDocument?.contentType !== 'application/pdf') {
+      throw new Error('The PDF viewer did not open the print copy');
+    }
+    toast.hide();
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+    return true;
+  } catch (err) {
+    _clearPrintFrame();
+    throw err;
+  }
+}
 
 async function _printDocument() {
   if (!pdfDoc || _printing) return;
   _printing = true;
 
-  const toast = _showToast('Preparing pages for print…');
+  let toast = _showToast('Preparing pages for print…');
+  try {
+    if (await _printVector(toast)) {
+      toast.hide();
+      _printing = false;
+      return;
+    }
+  } catch (err) {
+    console.warn('[Nivra] Sharp print not possible, printing page images:', err?.message || err);
+    toast.hide();
+    toast = _showToast('Preparing pages for print…');
+  }
+
   const urls = [];
   let container = null, sheet = null;
   const cleanup = () => {
@@ -1193,8 +1330,9 @@ async function _printDocument() {
   try {
     // mode / brightness / contrast default to the live viewer state.
     const pages = await renderPagesForOutput(pdfDoc, {
-      maxScale: PRINT_SCALE,
+      maxScale: _printScale(pdfDoc.numPages),
       maxSidePx: PRINT_MAX_SIDE,
+      quality: PRINT_QUALITY,
       onProgress: (done, total) => toast.update(`Preparing page ${done} of ${total}…`),
     });
 

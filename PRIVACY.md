@@ -13,7 +13,7 @@ Nivra is a PDF viewer extension for Microsoft Edge, Opera, Firefox and other Chr
 
 ## What Nivra stores
 
-Nivra saves a few settings in your browser (`chrome.storage.local`, `browser.storage.local` in Firefox): whether Nivra is turned on, your display mode, brightness, contrast, zoom, sidebar and toolbar state, and — if you tick "Remember for this site" — the appearance chosen for that website's hostname. This data stays on your device. It is not synced or transmitted. Removing the extension deletes it.
+Nivra saves a few settings in your browser (`chrome.storage.local`, `browser.storage.local` in Firefox): whether Nivra is turned on, your display mode, brightness, contrast, custom page and text colours, zoom, sidebar and toolbar state, and — if you tick "Remember for this site" — the appearance chosen for that website's hostname. To reopen a PDF where you left off, it also keeps the page and position you last read in each of your 300 most recent PDFs, keyed by the PDF's internal fingerprint (an ID stored inside the file), never its name, address or contents. This data stays on your device. It is not synced or transmitted. Removing the extension deletes it.
 
 ## What Nivra does not do
 

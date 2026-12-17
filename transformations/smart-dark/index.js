@@ -45,7 +45,7 @@ import {
 import {
   updateImageOverlay, updateDetailOverlay, updateThumbnailOverlay, removeImageOverlay, removeAllImageOverlays,
 } from './image-protector.js';
-import { buildSmartDarkFilter } from './fallback.js';
+import { buildSmartDarkFilter, SMART_DARK_FILTER } from './fallback.js';
 import * as DebugOverlay from './debug-overlay.js';
 
 // ─── State ────────────────────────────────────────────────────────────────────
@@ -57,6 +57,12 @@ let _wrapperEl  = null;   // #viewerWrapper — carries the filter custom proper
 const FILTER_VAR  = '--nivra-filter';
 let _brightness = 100;
 let _contrast   = 100;
+// The recolouring step. Smart Dark inverts; Sepia and Custom reuse this whole
+// pipeline (photo preservation, already-dark pages) with the paper filter instead.
+let _baseFilter = SMART_DARK_FILTER;
+// Pages that are already dark are left alone when the result would be dark too
+// (Smart Dark, dark Custom colours). A light paper colour recolours them as well.
+let _skipDarkPages = true;
 let _preserveImages = _loadPreserveSetting();
 
 // pageNumber → viewport of the last completed render (for re-activation and
@@ -132,11 +138,13 @@ export function setDocument(pdfDoc) {
 /**
  * Activate Smart Dark: filter all rendered pages now; analyze asynchronously.
  */
-export function activate(wrapper, brightness, contrast) {
+export function activate(wrapper, brightness, contrast, { baseFilter = SMART_DARK_FILTER, skipDarkPages = true } = {}) {
   _isActive = true;
   _wrapperEl = wrapper;
   _brightness = brightness;
   _contrast   = contrast;
+  _baseFilter = baseFilter;
+  _skipDarkPages = skipDarkPages;
 
   // One variable filters every page (current and future) from its first frame.
   _publishFilters();
@@ -239,14 +247,18 @@ async function _syncThumbnailOverlay(pageNumber, decision) {
     // Physical-pixel viewport: canvas.width / viewport.width = 1.
     const vp = pdfPage.getViewport({ scale: canvas.width / base.width });
 
+    // The page's own decision has already dropped its tiny images; do not drop
+    // more here, where a logo kept on the page can be under the size limit.
+    let minPx = 0;
     if (!decision) {
       const analysis = await getPageAnalysis(pdfPage);
       if (doc !== _pdfDoc) return;
       decision = _decide(pdfPage, analysis, vp, canvas, stack, { snapKey: -pageNumber, noTextLayer: true });
+      minPx = undefined;
     }
 
     const ops = decision.pageClass === 'normal' ? decision.photographicOps : [];
-    updateThumbnailOverlay(stack, canvas, imageOpsToQuads(ops, vp), vp);
+    updateThumbnailOverlay(stack, canvas, imageOpsToQuads(ops, vp, minPx), vp);
   } catch (err) {
     console.warn(`[Nivra Smart Dark] Thumbnail ${pageNumber} overlay failed:`, err?.message || err);
   }
@@ -284,6 +296,27 @@ export function updateAdjustments(wrapper, brightness, contrast) {
 }
 
 /**
+ * Swap the recolouring step while active (Custom colours changed between a light
+ * and a dark paper). Analysis, overlays and decisions are kept; only the filter
+ * and the per-page "already dark" opt-outs are rewritten.
+ */
+export function setRecolour({ baseFilter = SMART_DARK_FILTER, skipDarkPages = true } = {}) {
+  if (!_isActive) return;
+  const changed = baseFilter !== _baseFilter || skipDarkPages !== _skipDarkPages;
+  _baseFilter = baseFilter;
+  _skipDarkPages = skipDarkPages;
+  if (!changed) return;
+  _publishFilters();
+  document.querySelectorAll('.pdfViewer .page').forEach(pageEl => {
+    const pn = _pageNumber(pageEl);
+    if (pn) _applyPageFilter(pageEl, _decisionCache.get(pn)?.pageClass ?? 'normal');
+  });
+}
+
+/** Whether pages judged already dark are currently left unfiltered (export follows suit). */
+export function skipsDarkPages() { return _skipDarkPages; }
+
+/**
  * Export hook (pdf-export.js): how should this page be treated?
  * Uses the cached on-screen decision when there is one; otherwise classifies
  * from the export canvas (no photograph carve-outs for never-viewed pages).
@@ -317,6 +350,35 @@ export async function getExportDecision(pdfPage, canvas, viewport) {
   return { pageClass, quads: [] };
 }
 
+/**
+ * Vector export: the page's class and the placement of its photographs, each as
+ * the image's matrix in PDF user space (the picture fills the unit square under it).
+ * Uses the viewer's decision when the page has been displayed; otherwise decides
+ * from `canvas` (an offscreen render at `viewport`), as thumbnails do.
+ *
+ * @returns {Promise<{pageClass:string, photos:number[][]}>}
+ */
+export async function getVectorDecision(pdfPage, canvas, viewport) {
+  let decision = _decisionCache.get(pdfPage.pageNumber);
+  if (!decision || decision.needsTextRetry) {
+    const analysis = await getPageAnalysis(pdfPage);
+    decision = _decide(pdfPage, analysis, viewport, canvas, null, {
+      snapKey: `export:${pdfPage.pageNumber}`,
+      noTextLayer: true,
+    });
+  }
+  return {
+    pageClass: decision.pageClass,
+    photos: decision.pageClass === 'normal' ? decision.photographicOps.map(op => op.ctm) : [],
+  };
+}
+
+/** Whether the page already has a decision (vector export then needs no render). */
+export function hasDecision(pageNumber) {
+  const d = _decisionCache.get(pageNumber);
+  return !!d && !d.needsTextRetry;
+}
+
 // ─── Internal ────────────────────────────────────────────────────────────────
 
 /**
@@ -327,7 +389,7 @@ export async function getExportDecision(pdfPage, canvas, viewport) {
  */
 function _publishFilters() {
   if (!_wrapperEl) return;
-  _wrapperEl.style.setProperty(FILTER_VAR, buildSmartDarkFilter(_brightness, _contrast));
+  _wrapperEl.style.setProperty(FILTER_VAR, buildSmartDarkFilter(_brightness, _contrast, _baseFilter));
 }
 
 /**
@@ -335,7 +397,7 @@ function _publishFilters() {
  * `.nivra-smart-dark-skip .canvasWrapper { filter: none }` does the rest.
  */
 function _applyPageFilter(pageEl, pageClass) {
-  const dark = pageClass === 'dark-bg';
+  const dark = _skipDarkPages && pageClass === 'dark-bg';
   pageEl.classList.toggle('nivra-smart-dark-skip', dark);
   // The sidebar thumbnail of the same page follows the same decision.
   _thumbnailOf(pageEl)?.classList.toggle('nivra-smart-dark-skip', dark);

@@ -25,10 +25,12 @@ export const SMART_DARK_FILTER = 'invert(100%) hue-rotate(180deg)';
  *
  * @param {number} brightness — user brightness (100 = neutral)
  * @param {number} contrast   — user contrast   (100 = neutral)
+ * @param {string} base       — the recolouring step: Smart Dark's invert, or the
+ *                              Sepia / Custom paper filter (transformations/paper.js)
  * @returns {string} CSS filter value
  */
-export function buildSmartDarkFilter(brightness = 100, contrast = 100) {
-  const parts = [SMART_DARK_FILTER];
+export function buildSmartDarkFilter(brightness = 100, contrast = 100, base = SMART_DARK_FILTER) {
+  const parts = [base];
   if (brightness !== 100) parts.push(`brightness(${brightness / 100})`);
   if (contrast   !== 100) parts.push(`contrast(${contrast / 100})`);
   return parts.join(' ');

@@ -279,6 +279,28 @@
                             <div class="text-[10px] text-ui-textMuted leading-tight mt-0.5">Remove all color</div>
                         </button>
 
+                        <!-- Sepia -->
+                        <button class="mode-card rounded-xl p-3 border border-ui-border transition-all text-left group" data-mode="sepia">
+                            <div class="flex items-center gap-2 mb-2.5">
+                                <div class="mode-icon w-7 h-7 rounded-lg flex items-center justify-center">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
+                                </div>
+                            </div>
+                            <div class="mode-name text-sm font-semibold text-ui-text">Sepia</div>
+                            <div class="text-[10px] text-ui-textMuted leading-tight mt-0.5">Warm paper, soft ink</div>
+                        </button>
+
+                        <!-- Custom colours -->
+                        <button class="mode-card rounded-xl p-3 border border-ui-border transition-all text-left group" data-mode="custom">
+                            <div class="flex items-center gap-2 mb-2.5">
+                                <div class="mode-icon w-7 h-7 rounded-lg flex items-center justify-center">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.96 6.01 17.46 2 12 2z"/></svg>
+                                </div>
+                            </div>
+                            <div class="mode-name text-sm font-semibold text-ui-text">Custom</div>
+                            <div class="text-[10px] text-ui-textMuted leading-tight mt-0.5">Your own colours</div>
+                        </button>
+
                         <!-- High Contrast (full width) -->
                         <button class="mode-card col-span-2 rounded-xl p-3 border border-ui-border transition-all text-left group" data-mode="high-contrast">
                             <div class="flex items-center gap-3">
@@ -291,6 +313,25 @@
                                 </div>
                             </div>
                         </button>
+                    </div>
+                </div>
+
+                <!-- Custom colours (shown while Custom is selected; swatches are built by visual-engine.js) -->
+                <div id="custom-colors" class="px-4 pb-4" hidden>
+                    <div class="text-[10px] font-semibold tracking-widest text-ui-textSubtle uppercase mb-2.5 px-0.5">Your colours</div>
+                    <div id="color-presets" class="flex gap-1.5 mb-3" role="group" aria-label="Colour presets"></div>
+                    <div class="flex items-center gap-2">
+                        <label class="color-field flex-1 flex items-center gap-2 rounded-lg border border-ui-border px-2 py-1.5 text-xs text-ui-textMuted cursor-pointer">
+                            <input type="color" id="custom-bg-input" value="#1d1813" aria-label="Background colour">
+                            <span>Background</span>
+                        </label>
+                        <button type="button" id="btn-swap-colors" class="icon-action w-7 h-7 rounded-lg flex items-center justify-center shrink-0" title="Swap background and text" aria-label="Swap background and text colours">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 3 4 4-4 4"/><path d="M3 7h18"/><path d="m7 21-4-4 4-4"/><path d="M21 17H3"/></svg>
+                        </button>
+                        <label class="color-field flex-1 flex items-center gap-2 rounded-lg border border-ui-border px-2 py-1.5 text-xs text-ui-textMuted cursor-pointer">
+                            <input type="color" id="custom-text-input" value="#e8d5b0" aria-label="Text colour">
+                            <span>Text</span>
+                        </label>
                     </div>
                 </div>
 

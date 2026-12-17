@@ -4,28 +4,41 @@
  * Produces a real, multi-page PDF file (no popup, no print dialog) that looks
  * like the viewer does with the current mode + brightness/contrast.
  *
+ * First choice: vector-export.js rewrites the document itself, so text stays
+ * sharp and selectable. When that is not possible (encrypted or damaged file),
+ * the pages are rendered as images at 300 dpi instead:
+ *
  *   for every page of the document (not just the ones currently on screen):
- *     1. render the page offscreen with PDF.js at ~180 dpi
+ *     1. render the page offscreen with PDF.js (300 dpi for the download)
  *     2. apply the active mode's filter via CanvasRenderingContext2D.filter
  *        (Smart Dark also skips already-dark pages and restores photographs)
  *     3. encode as JPEG
  *   then wrap the JPEGs in a minimal PDF whose page size matches the source
  *   page (in PDF points), so nothing is stretched or split across sheets.
  *
- * Trade-off: pages are raster images, so the exported file has no selectable
- * text. The original document is never modified.
+ * Images have no selectable text. The original document is never modified.
  *
- * The same page renderer feeds printing (renderPagesForOutput): print needs
- * every page too, not just the ones PDF.js happens to have in the DOM.
+ * Printing uses the same vector copy (exportVectorCopy), handed to the
+ * browser's own PDF viewer. Where that is not possible (Firefox, PDF viewer
+ * turned off, encrypted file) it prints page images from renderPagesForOutput:
+ * print needs every page, not just the ones PDF.js happens to have in the DOM.
  */
 
-import { getCurrentMode, getAdjustments, getModeFilter } from './visual-engine.js';
+import {
+  getCurrentMode, getAdjustments, getModeFilter, isPipelineMode, getPaperColors,
+} from './visual-engine.js';
+import { paperTransfer, recolourCanvas } from './paper.js';
 import { getExportDecision } from './smart-dark/index.js';
 import { buildSmartDarkFilter } from './smart-dark/fallback.js';
+import { exportVectorPdf } from './vector-export.js';
 
 const MAX_SCALE   = 2.5;    // 72 pt × 2.5 = 180 dpi
 const MAX_SIDE_PX = 3200;   // keeps huge pages (posters, maps) within canvas limits
 const JPEG_QUALITY = 0.92;
+// Image fallback of the download.
+const EXPORT_SCALE    = 300 / 72;
+const EXPORT_MAX_SIDE = 5000;
+const EXPORT_QUALITY  = 0.95;
 
 /**
  * @param {PDFDocumentProxy} pdfDoc
@@ -35,8 +48,29 @@ const JPEG_QUALITY = 0.92;
 export async function exportTransformedPdf(pdfDoc, { onProgress } = {}) {
   const mode = getCurrentMode();
   const { brightness, contrast } = getAdjustments();
-  const pages = await renderPagesForOutput(pdfDoc, { mode, brightness, contrast, onProgress });
+  try {
+    return await exportVectorCopy(pdfDoc, { onProgress });
+  } catch (err) {
+    console.warn('[Nivra] Vector export not possible, saving pages as images:', err?.message || err);
+  }
+  const pages = await renderPagesForOutput(pdfDoc, {
+    mode, brightness, contrast, onProgress, maxScale: EXPORT_SCALE, maxSidePx: EXPORT_MAX_SIDE, quality: EXPORT_QUALITY,
+  });
   return _buildPdf(pages);
+}
+
+/**
+ * The vector copy in the current mode, or an error when the file cannot be
+ * rewritten (encrypted or damaged). In Original mode this is the file itself.
+ *
+ * @param {PDFDocumentProxy} pdfDoc
+ * @param {{onProgress?: (done:number,total:number)=>void}} [opts]
+ * @returns {Promise<Blob>} application/pdf
+ */
+export function exportVectorCopy(pdfDoc, { onProgress } = {}) {
+  const mode = getCurrentMode();
+  const { brightness, contrast } = getAdjustments();
+  return exportVectorPdf(pdfDoc, { mode, brightness, contrast, paper: getPaperColors(mode), onProgress });
 }
 
 /**
@@ -102,14 +136,26 @@ export async function renderPagesForOutput(pdfDoc, {
 // ─── Painting ─────────────────────────────────────────────────────────────────
 
 async function _paint(ctx, src, page, viewport, mode, brightness, contrast) {
-  if (mode === 'smart-dark') {
+  if (isPipelineMode(mode)) {
+    // Smart Dark, Sepia and Custom colours: one recolouring step, then the sliders,
+    // with already-dark pages and photographs treated as they are on screen.
+    const paper = getPaperColors(mode);
+    const skipDark = !paper || paperTransfer(paper.bg, paper.text).hueRotate !== 0;
     const { pageClass, quads } = await getExportDecision(page, src, viewport);
-    if (pageClass === 'dark-bg') {            // on screen these pages are left alone
+    if (skipDark && pageClass === 'dark-bg') {  // on screen these pages are left alone
       ctx.drawImage(src, 0, 0);
       return;
     }
-    ctx.filter = buildSmartDarkFilter(brightness, contrast);
-    ctx.drawImage(src, 0, 0);
+    if (paper) {
+      const recoloured = recolourCanvas(src, paper.bg, paper.text);
+      const adjust = buildSmartDarkFilter(brightness, contrast, '').trim();
+      if (adjust) ctx.filter = adjust;
+      ctx.drawImage(recoloured, 0, 0);
+      recoloured.width = recoloured.height = 0;
+    } else {
+      ctx.filter = buildSmartDarkFilter(brightness, contrast);
+      ctx.drawImage(src, 0, 0);
+    }
     ctx.filter = 'none';
     // Photographs: paint the untouched pixels back, clipped to each image quad.
     for (const { points } of quads) {

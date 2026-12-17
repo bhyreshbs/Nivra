@@ -29,6 +29,7 @@ const INCLUDE = [
   'settings',
   'setup',
   'transformations',
+  'vendor',
   'viewer',
   'pdfjs',
 ];
