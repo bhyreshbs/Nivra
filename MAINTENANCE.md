@@ -91,19 +91,20 @@ Notes:
 
 ## Roadmap ideas
 
-**Next 3–4 months**
-- Smart Dark tuning from real-world PDFs that misbehave (charts with labels, partly dark pages, scans)
-- Remember the last page read per document
-- Sepia / custom tint mode
-- Print options (page range, ink-saving)
-- More languages in `_locales/` (Hindi, Spanish, German, French)
+**Next (after 1.7.5)**
+- Light annotations: highlights and notes kept in a separate layer, so the original file is never changed
+- Chrome Web Store and Brave releases (the largest audience not reached yet)
+- Phase 7 adapters, starting with EPUB or Google Docs, toward "a visual layer for any document"
+- Firefox local files: a better flow for opening `file://` PDFs
+- A donate page (on the site, `docs/`)
 
 **Later**
-- Structure-preserving export (selectable text in a recoloured copy; needs a PDF-writing library)
-- Local highlights and notes
+- Smart Dark tuning from real-world PDFs that misbehave (charts with labels, partly dark pages, scans)
+- Focus aids (reading ruler, line highlight, paragraph spotlight): built in 1.7.5 development, removed before release because they did not feel right; revisit with a new design
+- Print options (page range, ink-saving)
+- More languages in `_locales/` (Hindi, Spanish, German, French)
 - Customisable shortcuts and a settings page
 - Automated viewer tests in a headless browser
-- Other formats (EPUB, images)
 
 ## Things to keep in good order
 

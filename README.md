@@ -202,7 +202,7 @@ Then load it:
 
 To open PDFs saved on your computer by double-clicking, also enable **"Allow access to file URLs"** on the extension's card. Without it you can still open a local PDF by dropping it on the Nivra popup.
 
-**Firefox:** run `npm run package:firefox`, then either `npx web-ext run --source-dir dist-firefox` (opens a temporary Firefox profile with Nivra loaded), or go to `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `dist-firefox/manifest.json`. Click the Nivra icon and choose **Allow site access**. Firefox 140 or newer is required. Check the package with `npx web-ext lint --source-dir dist-firefox` (expected: 0 errors, 4 warnings inside PDF.js).
+**Firefox:** run `npm run package:firefox`, then either `npx web-ext run --source-dir dist-firefox` (opens a temporary Firefox profile with Nivra loaded), or go to `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `dist-firefox/manifest.json`. Click the Nivra icon and choose **Allow site access**. Firefox 140 or newer is required. Check the package with `npx web-ext lint --source-dir dist-firefox` (expected: 0 errors and 9 warnings, listed in `STORE_LISTING.md`).
 
 ## Development Roadmap
 
@@ -216,7 +216,7 @@ To open PDFs saved on your computer by double-clicking, also enable **"Allow acc
 | **6 — Export** | Download transformed copy (Dark/Invert/Grayscale/High Contrast PDF); later, structure-preserving export |
 | **7 — Multi-Platform** | Google Docs, Google Slides, PowerPoint Web, EPUB, images, other web document viewers |
 
-**Status:** Phases 1–5 are done for PDF, plus the transformed-copy download from Phase 6. Structure-preserving export and Phase 7 (other document types) are not started.
+**Status:** Phases 1–6 are done for PDF; since 1.7.5 the download and print keep real, selectable text (structure-preserving export). Phase 7 (other document types) is not started.
 
 ## Visual Modes
 
