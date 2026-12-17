@@ -9,10 +9,20 @@ export const SHORTCUT_GROUPS = Object.freeze([
   {
     title: 'Reading',
     items: [
-      { keys: ['↓', 'Page Down'], label: 'Next page' },
-      { keys: ['↑', 'Page Up'],   label: 'Previous page' },
+      { keys: ['↓', 'Page Down'], label: 'Next page (↓: next line with a focus aid on)' },
+      { keys: ['↑', 'Page Up'],   label: 'Previous page (↑: previous line with a focus aid on)' },
       { keys: ['D'],              label: 'Switch between Original and your look' },
       { keys: ['R'],              label: 'Rotate pages clockwise' },
+    ],
+  },
+  {
+    title: 'Reading aids',
+    items: [
+      { keys: ['L'],   label: 'Focus aid: ruler, line highlight, paragraph spotlight, off' },
+      { keys: ['A'],   label: 'Read aloud · pause · continue' },
+      { keys: ['Esc'], label: 'Stop reading aloud' },
+      { keys: ['F'],   label: 'Present full screen' },
+      { keys: ['→', '←'], label: 'Next / previous page (while presenting; or tap)' },
     ],
   },
   {

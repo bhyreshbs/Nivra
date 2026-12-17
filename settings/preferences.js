@@ -24,7 +24,14 @@ export const DEFAULT_PREFS = Object.freeze({
   dayStart:      7 * 60,               // minutes after midnight
   nightStart:    19 * 60,
   toggleBack:    null,                 // the look the D key returns to from Original
+  // Reading tools (viewer/reading-tools.js)
+  focusAid:      'off',                // 'off' | 'ruler' | 'line' | 'paragraph'
+  speechRate:    1,                    // read-aloud speed, 0.5–2
+  speechVoice:   '',                   // voiceURI of the chosen voice ('' = pick one)
+  speechOnline:  false,                // allow the browser's online (network) voices
 });
+
+const FOCUS_AIDS = new Set(['off', 'ruler', 'line', 'paragraph']);
 
 const SCHEDULES = new Set(['off', 'time', 'system']);
 // Profile keys a schedule can use (PROFILES is defined at the end of this file).
@@ -53,6 +60,11 @@ function sanitize(raw) {
     dayStart:      clamp(r.dayStart,   0, 1439, d.dayStart),
     nightStart:    clamp(r.nightStart, 0, 1439, d.nightStart),
     toggleBack:    _cleanLook(r.toggleBack),
+    focusAid:      FOCUS_AIDS.has(r.focusAid) ? r.focusAid : d.focusAid,
+    speechRate:    Number.isFinite(+r.speechRate) && r.speechRate !== null && r.speechRate !== ''
+                     ? Math.min(2, Math.max(0.5, Math.round(+r.speechRate * 100) / 100)) : d.speechRate,
+    speechVoice:   typeof r.speechVoice === 'string' ? r.speechVoice.slice(0, 300) : d.speechVoice,
+    speechOnline:  r.speechOnline === true,
     scale:      typeof r.scale === 'string' && /^(auto|page-width|page-fit|page-actual|\d+(\.\d+)?)$/.test(r.scale)
                   ? r.scale : d.scale,
   };

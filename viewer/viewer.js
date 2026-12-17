@@ -42,7 +42,7 @@ import {
 } from '../transformations/visual-engine.js';
 import { exportTransformedPdf, exportVectorCopy, renderPagesForOutput } from '../transformations/pdf-export.js';
 import { isFirefox } from '../shared/browser.js';
-import { renderShortcutList } from '../shared/shortcuts.js';
+import { renderShortcutList, isMac } from '../shared/shortcuts.js';
 import {
   loadPrefs, savePrefs, getPrefs, PROFILES, getSiteAppearance, setSiteAppearance,
   getReadingPosition, setReadingPosition,
@@ -53,6 +53,12 @@ import {
 import { addRecent } from '../settings/recent.js';
 import { takeFile } from '../settings/handoff.js';
 import { binaryDataOptions } from './binary-data.js';
+import {
+  initReadingTools, resetReadingTools, setFocusAid, cycleFocusAid, getFocusAid, focusAidStep,
+  toggleReadAloud, startReadAloud, stopReadAloud, isReadingAloud, canReadAloud,
+} from './reading-tools.js';
+import { initPresentation, togglePresentation, isPresenting } from './presentation.js';
+import { initTooltips } from './tooltips.js';
 
 // ─── PDF.js worker ────────────────────────────────────────────────────────────
 pdfjsLib.GlobalWorkerOptions.workerSrc = '../pdfjs/build/pdf.worker.mjs';
@@ -77,6 +83,7 @@ const POPOVERS = {
   appearance: 'appearance-popover',
   search:     'search-overlay',
   viewSize:   'view-size-popover',
+  focus:      'focus-popover',
 };
 let _openPopover = null;
 const VIEW_SIZE_LABELS = new Map([
@@ -102,6 +109,9 @@ function _openPopoverFn(name, event) {
     if (name === 'viewSize') {
       document.getElementById('btn-view-size')?.setAttribute('aria-expanded', 'true');
     }
+    if (name === 'focus') {
+      document.getElementById('btn-focus')?.setAttribute('aria-expanded', 'true');
+    }
     if (name === 'search') {
       const focusInput = () => {
         const input = document.getElementById('find-input');
@@ -118,6 +128,7 @@ function _closeAll() {
   Object.values(POPOVERS).forEach(id =>
     document.getElementById(id)?.classList.remove('active'));
   document.getElementById('btn-view-size')?.setAttribute('aria-expanded', 'false');
+  document.getElementById('btn-focus')?.setAttribute('aria-expanded', 'false');
   _openPopover = null;
 }
 
@@ -654,6 +665,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   pdfLinkService.setViewer(pdfViewer);
 
+  // Focus aids, read aloud and presentation mode (see their modules).
+  const toolsContext = {
+    getViewer: () => pdfViewer,
+    getDoc:    () => pdfDoc,
+    eventBus,
+    flash:     _flashToast,
+    getPrefs,
+    savePrefs,
+    closePanels: () => { _closeAll(); _toggleShortcuts(false); _closePropertiesModal(); },
+    onState:   _updateReadingButtons,
+  };
+  initReadingTools(toolsContext);
+  initPresentation(toolsContext);
+  initTooltips({ isMac: isMac() });
+  _updateReadingButtons();
+
   // 6. Wire PDF.js events
 
   eventBus.on('pagesinit', () => {
@@ -680,7 +707,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   eventBus.on('scalechanging', ({ presetValue, scale }) => {
     _updateScaleUI(presetValue || scale);
-    savePrefs({ scale: String(presetValue || scale) });
+    // Presentation mode fits pages to the screen for itself; keep the reader's zoom.
+    if (!isPresenting()) savePrefs({ scale: String(presetValue || scale) });
   });
 
   eventBus.on('pagechanging', ({ pageNumber }) => {
@@ -764,6 +792,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Tell visual engine which document is loaded (clears operator cache, etc.)
     veSetDocument(pdfDoc);
+    resetReadingTools();
 
     pdfViewer.setDocument(pdfDoc);
     pdfLinkService.setDocument(pdfDoc, null);
@@ -857,6 +886,20 @@ function _setupUI() {
     _closeAll();
     _toggleShortcuts();
   });
+  document.getElementById('btn-focus')?.addEventListener('click',
+    e => _openPopoverFn('focus', e));
+  document.querySelectorAll('#focus-popover [data-focus-aid]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setFocusAid(btn.dataset.focusAid);
+      _closeAll();
+    });
+  });
+  document.getElementById('btn-read-aloud')?.addEventListener('click', () => {
+    _closeAll();
+    if (isReadingAloud()) stopReadAloud();
+    else startReadAloud();
+  });
+  document.getElementById('btn-present')?.addEventListener('click', () => togglePresentation());
   document.getElementById('btn-close-shortcuts')?.addEventListener('click', () => _toggleShortcuts(false));
   document.getElementById('shortcuts-modal')?.addEventListener('click', e => {
     if (e.target?.id === 'shortcuts-modal') _toggleShortcuts(false);
@@ -947,6 +990,7 @@ function _setupUI() {
       e.preventDefault();
       _setSidebarOpen(!_sidebarOpen);
     } else if (e.key === 'Escape') {
+      if (!_openPopover && isReadingAloud() && !inInput) stopReadAloud();
       _closePropertiesModal();
       _toggleShortcuts(false);
       _closeAll();
@@ -959,6 +1003,15 @@ function _setupUI() {
     } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'r' || e.key === 'R')) {
       e.preventDefault();
       _rotateClockwise();
+    } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'l' || e.key === 'L')) {
+      e.preventDefault();
+      cycleFocusAid();
+    } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'a' || e.key === 'A')) {
+      e.preventDefault();
+      toggleReadAloud();
+    } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'f' || e.key === 'F')) {
+      e.preventDefault();
+      togglePresentation();
     } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !e.defaultPrevented) {
       const next = e.key === 'ArrowDown' || e.key === 'PageDown';
       const prev = e.key === 'ArrowUp'   || e.key === 'PageUp';
@@ -968,10 +1021,38 @@ function _setupUI() {
         // These keys step one page. Without preventDefault the browser ALSO
         // scrolls the container by its own amount, so every press moved twice.
         e.preventDefault();
+        // With a focus aid on, ↓ / ↑ move it one line (or paragraph) instead.
+        if (e.key.startsWith('Arrow') && focusAidStep(next ? 1 : -1)) return;
         document.getElementById(next ? 'btn-page-next' : 'btn-page-prev')?.click();
       }
     }
   });
+}
+
+/** Toolbar buttons of the reading tools show what is on. */
+function _updateReadingButtons() {
+  const aid = getFocusAid();
+  const focusBtn = document.getElementById('btn-focus');
+  focusBtn?.setAttribute('aria-pressed', String(aid !== 'off'));
+  focusBtn?.classList.toggle('is-on', aid !== 'off');
+  document.querySelectorAll('#focus-popover [data-focus-aid]').forEach(btn => {
+    const active = btn.dataset.focusAid === aid;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-checked', String(active));
+  });
+  const readBtn = document.getElementById('btn-read-aloud');
+  if (readBtn) {
+    const reading = isReadingAloud();
+    readBtn.setAttribute('aria-pressed', String(reading));
+    readBtn.classList.toggle('is-on', reading);
+    readBtn.title = reading ? 'Stop reading aloud (Esc)' : 'Read aloud (A)';
+    if (!canReadAloud()) {
+      readBtn.disabled = true;
+      readBtn.title = 'Read aloud is not available in this browser';
+    }
+  }
+  const presentBtn = document.getElementById('btn-present');
+  presentBtn?.setAttribute('aria-pressed', String(isPresenting()));
 }
 
 /**

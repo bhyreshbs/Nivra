@@ -230,6 +230,8 @@ To open PDFs saved on your computer by double-clicking, also enable **"Allow acc
 | **Custom** | Your own page background and text colours (pickers + presets such as Warm night and Amber) |
 | **Brightness / Contrast** | Real-time sliders, independent of mode |
 
+**Reading aids:** a reading ruler, a line highlight, or a paragraph spotlight that dims everything else (L); read aloud with the browser's own speech, on-device voices only unless you opt in to online voices (A); and a full-screen presentation mode, one page at a time, turned with arrow keys, Space, a tap or a swipe (F).
+
 **Schedule:** the Appearance panel can switch looks by itself, by time of day (for example Reading from 07:00, Night from 19:00) or by following the system's dark/light setting.
 
 ### Keyboard shortcuts
@@ -240,6 +242,9 @@ To open PDFs saved on your computer by double-clicking, also enable **"Allow acc
 | **?** | Show every shortcut |
 | ↓ / ↑, Page Down / Page Up | Next / previous page |
 | R | Rotate |
+| L | Focus aid: reading ruler, line highlight, paragraph spotlight, off (↓ / ↑ then move line by line) |
+| A | Read aloud, pause, continue (Esc stops) |
+| F | Present full screen (← / →, Space or a tap turn pages; Esc leaves) |
 | Ctrl + / Ctrl − / Ctrl 0 | Zoom in / out / fit page |
 | Ctrl B | Thumbnails and outline |
 | Ctrl F, Enter / Shift Enter | Search, next / previous match |
