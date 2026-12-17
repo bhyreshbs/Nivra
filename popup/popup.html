@@ -66,6 +66,15 @@
     </label>
   </div>
 
+  <!-- ─── Recent files (kept on this device only; see settings/recent.js) ── -->
+  <div class="popup-section recent-section" id="recent-section" hidden>
+    <div class="section-label recent-head">
+      <span>Recent</span>
+      <button type="button" id="btn-clear-recent" class="recent-clear">Clear</button>
+    </div>
+    <ul class="recent-list" id="recent-list"></ul>
+  </div>
+
   <!-- ─── File access banner (shown only when local PDFs cannot be intercepted) ── -->
   <div class="access-banner" id="access-banner" hidden>
     <strong>Local PDFs need one more step.</strong>
@@ -104,26 +113,6 @@
       <div class="action-text">
         <div class="action-text-primary">File URL Access</div>
         <div class="action-text-secondary" id="file-access-detail">Enable local PDF support</div>
-      </div>
-      <svg class="action-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="9 18 15 12 9 6"/>
-      </svg>
-    </button>
-
-    <button class="action-btn" id="btn-keyboard-shortcuts">
-      <div class="action-icon green">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="6" width="20" height="12" rx="2"/>
-          <path d="M6 10h0"/>
-          <path d="M10 10h0"/>
-          <path d="M14 10h0"/>
-          <path d="M18 10h0"/>
-          <path d="M8 14h8"/>
-        </svg>
-      </div>
-      <div class="action-text">
-        <div class="action-text-primary">Keyboard Shortcuts</div>
-        <div class="action-text-secondary">Ctrl+F search, Ctrl+B sidebar…</div>
       </div>
       <svg class="action-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="9 18 15 12 9 6"/>

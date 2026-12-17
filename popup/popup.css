@@ -28,7 +28,8 @@
   --nv-hl:       inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(255,255,255,0.03);
 }
 
-html { width: 320px; overflow: hidden; background: #000; }
+/* Scrolls only when the content passes the browser's popup height limit (600px). */
+html { width: 320px; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; background: #000; }
 
 body {
   position: relative;
@@ -250,6 +251,61 @@ body > :nth-child(5) { animation-delay: 0.18s; }
 
 .action-list { padding: 10px 20px 6px; }
 
+/* ─── Recent files ─────────────────────────────────────────────────────────── */
+.recent-section { padding-top: 4px; padding-bottom: 6px; }
+.recent-section[hidden] { display: none; }
+.recent-head { display: flex; align-items: center; justify-content: space-between; }
+.recent-clear {
+  padding: 0 2px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--nv-fg-faint);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.recent-clear:hover { color: #fff; }
+.recent-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.recent-item { display: flex; align-items: center; border-radius: 10px; transition: background-color 0.2s ease; }
+.recent-item:hover, .recent-item:focus-within { background: rgba(255,255,255,0.06); }
+.recent-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.recent-name, .recent-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-name { font-size: 12.5px; font-weight: 500; color: #fff; }
+.recent-meta { font-size: 10px; color: var(--nv-fg-faint); }
+.recent-remove {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nv-fg-faint);
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+.recent-item:hover .recent-remove, .recent-remove:focus-visible { opacity: 1; }
+.recent-remove:hover { color: #fff; background: rgba(255,255,255,0.1); }
+
 .section-label {
   font-size: 10px;
   font-weight: 600;
@@ -333,32 +389,6 @@ body > :nth-child(5) { animation-delay: 0.18s; }
   transition: color 0.2s ease, transform 0.35s var(--nv-spring);
 }
 .action-btn:hover:not(:disabled) .action-arrow { color: #fff; transform: translateX(3px); }
-
-/* ─── Shortcuts tip (created by popup.js) ──────────────────────────────────── */
-.shortcuts-tip {
-  padding: 12px 20px 14px;
-  font-size: 11px;
-  line-height: 1.8;
-  color: var(--nv-fg-dim);
-  border-top: 1px solid rgba(255,255,255,0.08);
-  background: rgba(255,255,255,0.03);
-  animation: nv-rise 0.4s var(--nv-ease);
-}
-.shortcuts-tip-title { color: #fff; font-weight: 600; font-size: 11px; margin-bottom: 6px; }
-.shortcuts-tip kbd {
-  display: inline-block;
-  min-width: 22px;
-  padding: 0 6px;
-  margin-right: 4px;
-  text-align: center;
-  font-family: inherit;
-  font-size: 10px;
-  color: #fff;
-  border-radius: 6px;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.2);
-  box-shadow: 0 1px 0 rgba(255,255,255,0.12);
-}
 
 /* ─── Footer ───────────────────────────────────────────────────────────────── */
 .popup-footer {

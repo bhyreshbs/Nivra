@@ -20,6 +20,7 @@ const INCLUDE = [
   'popup',
   'settings',
   'setup',
+  'shared',
   'transformations',
   'vendor',
   'viewer',

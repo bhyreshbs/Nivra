@@ -7,10 +7,12 @@
  *   - On enable: if current tab is a raw PDF, redirect into Nivra viewer
  *   - "Open in Nivra" — detects if the active tab has a PDF and redirects it
  *   - "File URL Access" — opens the extension detail page for file access
- *   - "Keyboard Shortcuts" — shows available shortcuts inline
+ *   - Recent files — kept on this device only (settings/recent.js)
  */
 
 import { putFile } from '../settings/handoff.js';
+import { getRecent, removeRecent, clearRecent } from '../settings/recent.js';
+import { getReadingPosition } from '../settings/preferences.js';
 import { findNewerVersion } from '../settings/update-check.js';
 
 // ─── DOM refs ─────────────────────────────────────────────────────────────────
@@ -24,7 +26,6 @@ const btnOpenNivra  = document.getElementById('btn-open-in-nivra');
 const openDetail    = document.getElementById('open-nivra-detail');
 
 const btnFileAccess = document.getElementById('btn-file-access');
-const btnShortcuts  = document.getElementById('btn-keyboard-shortcuts');
 
 const IS_EDGE = /\bEdg\//.test(navigator.userAgent);
 const IS_OPERA = !IS_EDGE && /\bOPR\//.test(navigator.userAgent);
@@ -308,32 +309,111 @@ document.getElementById('btn-banner-access').addEventListener('click', _openExte
   } catch (_) { /* worker unavailable: leave the banner hidden */ }
 })();
 
-// ─── Keyboard Shortcuts ──────────────────────────────────────────────────────
-btnShortcuts.addEventListener('click', () => {
-  const existingTip = document.getElementById('shortcuts-tip');
-  if (existingTip) {
-    existingTip.remove();
-    return;
+// ─── Recent files ─────────────────────────────────────────────────────────────
+const RECENT_SHOWN = 5;
+
+function _timeAgo(time, now = Date.now()) {
+  const min = Math.round((now - time) / 60000);
+  if (!time || min < 1) return 'just now';
+  if (min < 60) return min + ' min ago';
+  const h = Math.round(min / 60);
+  if (h < 24) return h + ' h ago';
+  const d = Math.round(h / 24);
+  if (d < 7) return d === 1 ? 'yesterday' : d + ' days ago';
+  return new Date(time).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
+function _whereFrom(url) {
+  if (!url) return 'Picked file · choose it again';
+  try {
+    const u = new URL(url);
+    return u.protocol === 'file:' ? 'On this computer' : u.hostname;
+  } catch (_) { return ''; }
+}
+
+/**
+ * If a viewer tab already shows this file (same address or same PDF), bring that tab
+ * forward and return true. Viewers that do not have it stay silent; when none answers
+ * the message call rejects, which simply means "not open".
+ */
+async function _switchToOpen(entry) {
+  try {
+    const found = await chrome.runtime.sendMessage({
+      type: 'NIVRA_FIND_OPEN', url: entry.url, fingerprint: entry.fingerprint,
+    });
+    if (!found?.tabId) return false;
+    await chrome.tabs.update(found.tabId, { active: true });
+    await chrome.windows.update(found.windowId, { focused: true }).catch(() => {});
+    return true;
+  } catch (_) {
+    return false;
   }
+}
 
-  const tip = document.createElement('div');
-  tip.id = 'shortcuts-tip';
-  tip.className = 'shortcuts-tip';
-  tip.innerHTML = `
-    <div class="shortcuts-tip-title">Viewer Shortcuts</div>
-    <div><kbd>Ctrl+F</kbd> Search in document</div>
-    <div><kbd>Ctrl+B</kbd> Toggle sidebar</div>
-    <div><kbd>Ctrl+P</kbd> Print</div>
-    <div><kbd>R</kbd> Rotate clockwise</div>
-    <div><kbd>Ctrl+0</kbd> Reset zoom</div>
-    <div><kbd>Ctrl++/−</kbd> Zoom in / out</div>
-    <div><kbd>↑ / ↓</kbd> Previous / next page</div>
-    <div><kbd>Esc</kbd> Close panels</div>
-  `;
+/** A file picked in the popup has no address to reopen: offer the picker again. */
+async function _pickAgain() {
+  if (IS_FIREFOX) {
+    await chrome.tabs.create({ url: chrome.runtime.getURL('open/open.html') });
+    window.close();
+  } else {
+    fileInput.click();
+  }
+}
 
-  const footer = document.querySelector('.popup-footer');
-  footer.parentNode.insertBefore(tip, footer);
+async function _renderRecent() {
+  const section = document.getElementById('recent-section');
+  const list = document.getElementById('recent-list');
+  // Firefox extension pages cannot open file:// addresses, so those are left out there.
+  const entries = (await getRecent())
+    .filter(e => !(IS_FIREFOX && e.url.startsWith('file:')))
+    .slice(0, RECENT_SHOWN);
+  section.hidden = !entries.length;
+  const items = await Promise.all(entries.map(async e => {
+    const pos = e.fingerprint ? await getReadingPosition(e.fingerprint) : null;
+    const li = document.createElement('li');
+    li.className = 'recent-item';
+
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'recent-open';
+    open.title = e.url ? e.url : e.name;
+    const name = document.createElement('span');
+    name.className = 'recent-name';
+    name.textContent = e.name;
+    const meta = document.createElement('span');
+    meta.className = 'recent-meta';
+    meta.textContent = [_whereFrom(e.url), pos && pos.page > 1 ? 'page ' + pos.page : '', _timeAgo(e.time)]
+      .filter(Boolean).join(' · ');
+    open.append(name, meta);
+    open.addEventListener('click', async () => {
+      if (await _switchToOpen(e)) return window.close();
+      if (!e.url) return _pickAgain();
+      await chrome.tabs.create({ url: chrome.runtime.getURL(VIEWER_PATH) + '?file=' + encodeURIComponent(e.url) });
+      window.close();
+    });
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'recent-remove';
+    remove.setAttribute('aria-label', 'Remove ' + e.name + ' from recent files');
+    remove.title = 'Remove from list';
+    remove.textContent = '×';
+    remove.addEventListener('click', async () => {
+      await removeRecent(e.id);
+      _renderRecent();
+    });
+
+    li.append(open, remove);
+    return li;
+  }));
+  list.replaceChildren(...items);
+}
+
+document.getElementById('btn-clear-recent').addEventListener('click', async () => {
+  await clearRecent();
+  _renderRecent();
 });
+_renderRecent();
 
 // ─── Update available ─────────────────────────────────────────────────────────
 // Browsers update extensions late, so tell the user when a newer version is published and

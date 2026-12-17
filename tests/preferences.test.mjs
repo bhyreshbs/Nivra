@@ -157,3 +157,37 @@ test('every custom preset is a valid, readable colour pair', () => {
   assert.deepEqual({ ...paper.DEFAULT_CUSTOM },
     { bg: paper.CUSTOM_PRESETS[0].bg, text: paper.CUSTOM_PRESETS[0].text });
 });
+
+test('schedule settings are sanitized', async () => {
+  store.nivraPrefs = { schedule: 'time', scheduleDay: 'sepia-ish', scheduleNight: 'focus', dayStart: -5, nightStart: 99999 };
+  let p = await prefs.loadPrefs();
+  assert.equal(p.schedule, 'time');
+  assert.equal(p.scheduleDay, 'reading');
+  assert.equal(p.scheduleNight, 'focus');
+  assert.equal(p.dayStart, 0);
+  assert.equal(p.nightStart, 1439);
+  store.nivraPrefs = { schedule: 'always' };
+  p = await prefs.loadPrefs();
+  assert.equal(p.schedule, 'off');
+  assert.equal(p.scheduleNight, 'night');
+  assert.equal(p.dayStart, 420);
+  assert.equal(p.nightStart, 1140);
+});
+
+test('every profile can be picked for the schedule', async () => {
+  for (const key of Object.keys(prefs.PROFILES)) {
+    store.nivraPrefs = { scheduleDay: key, scheduleNight: key };
+    const p = await prefs.loadPrefs();
+    assert.equal(p.scheduleDay, key);
+    assert.equal(p.scheduleNight, key);
+  }
+});
+
+test('the D key look keeps a valid non-Original look only', async () => {
+  store.nivraPrefs = { toggleBack: { mode: 'sepia', brightness: 400, contrast: 90 } };
+  assert.deepEqual((await prefs.loadPrefs()).toggleBack, { mode: 'sepia', brightness: 150, contrast: 90 });
+  store.nivraPrefs = { toggleBack: { mode: 'original', brightness: 100, contrast: 100 } };
+  assert.equal((await prefs.loadPrefs()).toggleBack, null);
+  store.nivraPrefs = { toggleBack: 'x' };
+  assert.equal((await prefs.loadPrefs()).toggleBack, null);
+});

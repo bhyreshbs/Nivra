@@ -34,7 +34,9 @@ Nivra opens PDFs in a fast, local viewer that makes them easier on your eyes —
 - Document properties, print, and download a transformed copy
 - Open any local PDF by dropping it on the Nivra popup
 - A compact bottom bar that collapses out of the way
-- Keyboard shortcuts (Ctrl+F search, Ctrl+B sidebar, R rotate, Ctrl+P print)
+- Keyboard shortcuts: D flips between Original and your look, ? lists them all (Ctrl+F search, Ctrl+B sidebar, R rotate, Ctrl+P print)
+- Schedule: switch to Night in the evening and back to Reading in the morning, or follow your system's dark mode
+- Recent files in the popup, kept only on your device
 
 **Private by design**
 Everything happens on your device. No accounts, no uploads, no analytics, no remote code.

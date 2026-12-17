@@ -42,10 +42,15 @@ import {
 } from '../transformations/visual-engine.js';
 import { exportTransformedPdf, exportVectorCopy, renderPagesForOutput } from '../transformations/pdf-export.js';
 import { isFirefox } from '../shared/browser.js';
+import { renderShortcutList } from '../shared/shortcuts.js';
 import {
-  loadPrefs, savePrefs, PROFILES, getSiteAppearance, setSiteAppearance,
+  loadPrefs, savePrefs, getPrefs, PROFILES, getSiteAppearance, setSiteAppearance,
   getReadingPosition, setReadingPosition,
 } from '../settings/preferences.js';
+import {
+  scheduleSlot, scheduledProfile, minutesOf, minutesToTime, timeToMinutes,
+} from '../settings/schedule.js';
+import { addRecent } from '../settings/recent.js';
 import { takeFile } from '../settings/handoff.js';
 import { binaryDataOptions } from './binary-data.js';
 
@@ -315,6 +320,7 @@ function _setupSitePref() {
   }
   box.addEventListener('change', () => {
     _sitePinned = box.checked;
+    _updateScheduleHint();
     if (_sitePinned) {
       setSiteAppearance(_siteHost, veGetState());
     } else {
@@ -331,6 +337,206 @@ function _highlightProfile({ mode, brightness, contrast }) {
       !!p && p.mode === mode && p.brightness === brightness && p.contrast === contrast);
   });
 }
+
+// ─── Schedule: Night / Reading by time of day or system theme ─────────────────
+// Settings are in the prefs (see settings/schedule.js). The schedule applies its
+// profile when the viewer opens and whenever its half (day / night) changes. A look
+// picked by hand stays until the next switch; a PDF whose site has its own pinned
+// look is left alone.
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+const SCHEDULE_CHECK_MS = 30 * 1000;
+let _scheduleHalf = null;     // 'day' | 'night' | null: the half last seen
+
+function _scheduleEnv() {
+  return {
+    minutes:     minutesOf(new Date()),
+    prefersDark: !!window.matchMedia?.(DARK_QUERY).matches,
+  };
+}
+
+/** The look the schedule wants now ({ mode, brightness, contrast }), or null when off. */
+function _scheduledLook(prefs = getPrefs()) {
+  const p = PROFILES[scheduledProfile(prefs, _scheduleEnv())];
+  return p ? { mode: p.mode, brightness: p.brightness, contrast: p.contrast } : null;
+}
+
+/** Apply the scheduled look if the half changed since the last check (or always, with force). */
+function _checkSchedule({ force = false } = {}) {
+  const prefs = getPrefs();
+  const half = scheduleSlot(prefs, _scheduleEnv());
+  const changed = half !== _scheduleHalf;
+  _scheduleHalf = half;
+  if (half && (changed || force) && !_sitePinned) {
+    const look = _scheduledLook(prefs);
+    if (look) veApplyState(look);
+  }
+  _updateScheduleHint();
+}
+
+function _scheduleEls() {
+  return {
+    mode:       document.getElementById('schedule-mode'),
+    detail:     document.getElementById('schedule-detail'),
+    day:        document.getElementById('schedule-day'),
+    night:      document.getElementById('schedule-night'),
+    dayStart:   document.getElementById('schedule-day-start'),
+    nightStart: document.getElementById('schedule-night-start'),
+    dayLabel:   document.getElementById('schedule-day-label'),
+    nightLabel: document.getElementById('schedule-night-label'),
+    hint:       document.getElementById('schedule-hint'),
+  };
+}
+
+/** Put the stored schedule into the panel's controls. */
+function _fillScheduleUI() {
+  const el = _scheduleEls();
+  if (!el.mode) return;
+  const p = getPrefs();
+  el.mode.value       = p.schedule;
+  el.day.value        = p.scheduleDay;
+  el.night.value      = p.scheduleNight;
+  el.dayStart.value   = minutesToTime(p.dayStart);
+  el.nightStart.value = minutesToTime(p.nightStart);
+  const byTime = p.schedule === 'time';
+  el.detail.hidden = p.schedule === 'off';
+  el.dayStart.hidden = el.nightStart.hidden = !byTime;
+  el.dayLabel.textContent   = byTime ? 'Day' : 'Light';
+  el.nightLabel.textContent = byTime ? 'Night' : 'Dark';
+  _updateScheduleHint();
+}
+
+/** One line under the schedule: what applies now and when it next changes. */
+function _updateScheduleHint() {
+  const { hint } = _scheduleEls();
+  if (!hint) return;
+  const p = getPrefs();
+  const half = scheduleSlot(p, _scheduleEnv());
+  hint.hidden = !half;
+  if (!half) return;
+  const label = key => PROFILES[key]?.label || key;
+  if (_sitePinned) {
+    hint.textContent = 'Paused here: this site keeps its own look.';
+  } else if (p.schedule === 'time') {
+    hint.textContent = half === 'night'
+      ? `Now ${label(p.scheduleNight)}. ${label(p.scheduleDay)} from ${minutesToTime(p.dayStart)}.`
+      : `Now ${label(p.scheduleDay)}. ${label(p.scheduleNight)} from ${minutesToTime(p.nightStart)}.`;
+  } else {
+    hint.textContent = `Now ${label(half === 'night' ? p.scheduleNight : p.scheduleDay)}, ` +
+      `because your system is set to ${half === 'night' ? 'dark' : 'light'}.`;
+  }
+}
+
+function _setupSchedule() {
+  const el = _scheduleEls();
+  if (el.mode) {
+    for (const sel of [el.day, el.night]) {
+      for (const [key, p] of Object.entries(PROFILES)) {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = p.label;
+        sel.append(opt);
+      }
+    }
+    // A change applies the scheduled look straight away, so the choice can be seen.
+    const save = partial => {
+      savePrefs(partial);
+      _fillScheduleUI();
+      _checkSchedule({ force: true });
+    };
+    el.mode.addEventListener('change',  () => save({ schedule: el.mode.value }));
+    el.day.addEventListener('change',   () => save({ scheduleDay: el.day.value }));
+    el.night.addEventListener('change', () => save({ scheduleNight: el.night.value }));
+    for (const [input, key] of [[el.dayStart, 'dayStart'], [el.nightStart, 'nightStart']]) {
+      input.addEventListener('change', () => {
+        const m = timeToMinutes(input.value);
+        if (m !== null) save({ [key]: m });
+      });
+    }
+    _fillScheduleUI();
+  }
+  _scheduleHalf = scheduleSlot(getPrefs(), _scheduleEnv());
+  // System theme changes arrive as an event; the clock is checked every 30 s and
+  // whenever the tab comes back (timers are slowed in background tabs and stop in sleep).
+  window.matchMedia?.(DARK_QUERY).addEventListener?.('change', () => _checkSchedule());
+  setInterval(() => _checkSchedule(), SCHEDULE_CHECK_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') _checkSchedule();
+  });
+}
+
+// ─── D: Original ↔ your look ───────────────────────────────────────────────────
+let _toggleToast = null;
+
+function _flashToast(text) {
+  _toggleToast?.hide();
+  const toast = _showToast(text);
+  _toggleToast = toast;
+  setTimeout(() => { toast.hide(); if (_toggleToast === toast) _toggleToast = null; }, 1800);
+}
+
+/**
+ * Flip between Original and the current look. The look left is stored, so D brings
+ * it back even after the PDF is closed and opened again.
+ */
+function _toggleOriginal() {
+  const s = veGetState();
+  if (s.mode !== 'original') {
+    savePrefs({ toggleBack: { mode: s.mode, brightness: s.brightness, contrast: s.contrast } });
+    veApplyState({ mode: 'original', brightness: 100, contrast: 100 });
+    _flashToast('Original · press D to switch back');
+  } else {
+    const back = getPrefs().toggleBack || _scheduledLook() || PROFILES.reading;
+    veApplyState({ mode: back.mode, brightness: back.brightness, contrast: back.contrast });
+  }
+}
+
+// ─── ?: keyboard shortcut list ─────────────────────────────────────────────────
+/** Show (true), hide (false) or flip (no argument) the keyboard shortcut overlay. */
+function _toggleShortcuts(show) {
+  const modal = document.getElementById('shortcuts-modal');
+  if (!modal) return;
+  const open = show ?? modal.hidden;
+  if (open === !modal.hidden) return;
+  const list = document.getElementById('shortcuts-list');
+  if (open && list && !list.childElementCount) list.append(renderShortcutList(document));
+  modal.hidden = !open;
+  if (open) document.getElementById('btn-close-shortcuts')?.focus();
+}
+
+// ─── Recent files (popup) ──────────────────────────────────────────────────────
+/** Add this PDF to the popup's recent files, except in private / incognito windows. */
+async function _rememberRecent() {
+  try {
+    const url = _localFile ? '' : currentFileUrl;
+    if (!_localFile && !/^(https?|file):/i.test(url || '')) return;   // blob: cannot be reopened
+    if (chrome.extension?.inIncognito) return;
+    const tab = await chrome.tabs?.getCurrent?.();
+    if (tab?.incognito) return;
+    const name = _localFile?.name || _fileNameFromUrl(currentFileUrl) || '';
+    await addRecent({ name, url, fingerprint: _fingerprint });
+  } catch (err) {
+    console.warn('[Nivra] Could not update recent files:', err);
+  }
+}
+
+/**
+ * The popup asks every open viewer "is this file open here?" before opening a recent
+ * file, so it can switch to that tab instead of opening a second copy. Only a viewer
+ * showing the file answers (same address, or the same PDF by fingerprint, which also
+ * covers files picked in the popup); the others stay silent. Private windows never
+ * answer, so a normal-window popup does not pull the reader into one.
+ */
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type !== 'NIVRA_FIND_OPEN') return false;
+  const sameUrl = !!msg.url && !_localFile && msg.url === currentFileUrl;
+  const sameDoc = !!msg.fingerprint && msg.fingerprint === _fingerprint;
+  if (!(sameUrl || sameDoc) || chrome.extension?.inIncognito) return false;
+  chrome.tabs.getCurrent().then(tab => {
+    if (!tab || tab.incognito) return sendResponse(null);
+    sendResponse({ tabId: tab.id, windowId: tab.windowId });
+  }, () => sendResponse(null));
+  return true;
+});
 
 // ─── Initialise ───────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
@@ -374,7 +580,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   _siteHost = _hostOf(currentFileUrl);
   const siteLook = await getSiteAppearance(_siteHost);
   _sitePinned = !!siteLook;
-  const startLook = { ..._prefs, ...(siteLook || {}) };
+  // A scheduled profile (Night / Reading by time or system theme) wins over the last
+  // look, but not over a look pinned for this site.
+  const scheduled = siteLook ? null : _scheduledLook(_prefs);
+  const startLook = { ..._prefs, ...(siteLook || {}), ...(scheduled || {}) };
   setupVisualEngine(startLook, state => {
     if (_sitePinned) setSiteAppearance(_siteHost, state);
     else savePrefs(state);
@@ -384,6 +593,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   _highlightProfile(startLook);
   _initAppearanceLabel(startLook.mode);
   _setupSitePref();
+  _setupSchedule();
 
   // 3. Set document title
   try {
@@ -550,6 +760,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Where this document was last left off (skipped when the link names a page).
     _fingerprint = pdfDoc.fingerprints?.[0] || '';
     if (!_initialPage) _resumeAt = await getReadingPosition(_fingerprint);
+    _rememberRecent();
 
     // Tell visual engine which document is loaded (clears operator cache, etc.)
     veSetDocument(pdfDoc);
@@ -626,8 +837,10 @@ function _setupUI() {
   });
 
   // ── Popovers ──────────────────────────────────────────────────────────────
-  document.getElementById('btn-appearance')?.addEventListener('click',
-    e => _openPopoverFn('appearance', e));
+  document.getElementById('btn-appearance')?.addEventListener('click', e => {
+    _fillScheduleUI();   // another tab may have changed the schedule
+    _openPopoverFn('appearance', e);
+  });
   document.getElementById('btn-close-appearance')?.addEventListener('click', _closeAll);
   document.getElementById('btn-search')?.addEventListener('click',
     e => _openPopoverFn('search', e));
@@ -640,6 +853,14 @@ function _setupUI() {
     _openPropertiesModal();
   });
   document.getElementById('btn-close-properties')?.addEventListener('click', _closePropertiesModal);
+  document.getElementById('btn-shortcuts')?.addEventListener('click', () => {
+    _closeAll();
+    _toggleShortcuts();
+  });
+  document.getElementById('btn-close-shortcuts')?.addEventListener('click', () => _toggleShortcuts(false));
+  document.getElementById('shortcuts-modal')?.addEventListener('click', e => {
+    if (e.target?.id === 'shortcuts-modal') _toggleShortcuts(false);
+  });
   document.getElementById('properties-modal')?.addEventListener('click', e => {
     if (e.target?.id === 'properties-modal') _closePropertiesModal();
   });
@@ -727,7 +948,14 @@ function _setupUI() {
       _setSidebarOpen(!_sidebarOpen);
     } else if (e.key === 'Escape') {
       _closePropertiesModal();
+      _toggleShortcuts(false);
       _closeAll();
+    } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === '?') {
+      e.preventDefault();
+      _toggleShortcuts();
+    } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'd' || e.key === 'D')) {
+      e.preventDefault();
+      _toggleOriginal();
     } else if (!inInput && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'r' || e.key === 'R')) {
       e.preventDefault();
       _rotateClockwise();

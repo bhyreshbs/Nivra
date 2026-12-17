@@ -84,6 +84,9 @@
             <button id="btn-search"class="toolbar-btn flex items-center justify-center text-ui-textMuted transition-colors" title="Search (Ctrl+F)" aria-label="Search">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             </button>
+            <button id="btn-shortcuts" class="toolbar-btn flex items-center justify-center text-ui-textMuted transition-colors" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01"/><path d="M10 10h.01"/><path d="M14 10h.01"/><path d="M18 10h.01"/><path d="M8 14h8"/></svg>
+            </button>
             <button id="btn-properties" class="toolbar-btn flex items-center justify-center text-ui-textMuted transition-colors" title="Document Properties" aria-label="Document Properties">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>
             </button>
@@ -181,6 +184,19 @@
         </div>
     </div>
 
+    <!-- Keyboard shortcuts overlay ("?"); the list is built from shared/shortcuts.js -->
+    <div id="shortcuts-modal" hidden>
+        <div id="shortcuts-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+            <div class="shortcuts-head">
+                <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+                <button id="btn-close-shortcuts" type="button" class="icon-action w-7 h-7 rounded-lg flex items-center justify-center text-ui-textMuted" aria-label="Close">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div id="shortcuts-list"></div>
+        </div>
+    </div>
+
     <!-- ================================================
          FLOATING BOTTOM TOOLBAR
          ================================================ -->
@@ -227,6 +243,31 @@
                         <button type="button" class="profile-chip px-2.5 py-1 rounded-lg border border-ui-border text-xs font-medium text-ui-text" data-profile="focus">Focus</button>
                         <button type="button" class="profile-chip px-2.5 py-1 rounded-lg border border-ui-border text-xs font-medium text-ui-text" data-profile="original">Original</button>
                     </div>
+                </div>
+
+                <!-- Schedule (wired in viewer.js; profile options are added from PROFILES) -->
+                <div id="schedule-section" class="px-4 pt-4">
+                    <div class="flex items-center justify-between gap-2 px-0.5">
+                        <label for="schedule-mode" class="text-[10px] font-semibold tracking-widest text-ui-textSubtle uppercase">Schedule</label>
+                        <select id="schedule-mode" class="nv-select">
+                            <option value="off">Off</option>
+                            <option value="time">By time of day</option>
+                            <option value="system">Follow system dark mode</option>
+                        </select>
+                    </div>
+                    <div id="schedule-detail" class="schedule-detail" hidden>
+                        <div class="schedule-row">
+                            <span id="schedule-day-label" class="schedule-label">Day</span>
+                            <select id="schedule-day" class="nv-select" aria-label="Daytime profile"></select>
+                            <input type="time" id="schedule-day-start" class="nv-time" aria-label="Daytime starts at">
+                        </div>
+                        <div class="schedule-row">
+                            <span id="schedule-night-label" class="schedule-label">Night</span>
+                            <select id="schedule-night" class="nv-select" aria-label="Night profile"></select>
+                            <input type="time" id="schedule-night-start" class="nv-time" aria-label="Night starts at">
+                        </div>
+                    </div>
+                    <p id="schedule-hint" class="schedule-hint" hidden></p>
                 </div>
 
                 <!-- Mode selector -->

@@ -17,7 +17,18 @@ export const DEFAULT_PREFS = Object.freeze({
   toolbarCollapsed: false,
   customBg:   DEFAULT_CUSTOM.bg,     // Custom colours mode: page background…
   customText: DEFAULT_CUSTOM.text,   // …and text colour
+  // Schedule (see schedule.js): 'off' | 'time' | 'system'
+  schedule:      'off',
+  scheduleDay:   'reading',
+  scheduleNight: 'night',
+  dayStart:      7 * 60,               // minutes after midnight
+  nightStart:    19 * 60,
+  toggleBack:    null,                 // the look the D key returns to from Original
 });
+
+const SCHEDULES = new Set(['off', 'time', 'system']);
+// Profile keys a schedule can use (PROFILES is defined at the end of this file).
+const PROFILE_KEYS = new Set(['reading', 'night', 'study', 'focus', 'original']);
 
 const MODES = new Set(['smart-dark', 'original', 'true-invert', 'grayscale', 'high-contrast', 'sepia', 'custom']);
 const clamp = (v, lo, hi, fallback) =>
@@ -36,13 +47,40 @@ function sanitize(raw) {
     toolbarCollapsed: typeof r.toolbarCollapsed === 'boolean' ? r.toolbarCollapsed : d.toolbarCollapsed,
     customBg:   cleanHex(r.customBg,   d.customBg),
     customText: cleanHex(r.customText, d.customText),
+    schedule:      SCHEDULES.has(r.schedule) ? r.schedule : d.schedule,
+    scheduleDay:   PROFILE_KEYS.has(r.scheduleDay) ? r.scheduleDay : d.scheduleDay,
+    scheduleNight: PROFILE_KEYS.has(r.scheduleNight) ? r.scheduleNight : d.scheduleNight,
+    dayStart:      clamp(r.dayStart,   0, 1439, d.dayStart),
+    nightStart:    clamp(r.nightStart, 0, 1439, d.nightStart),
+    toggleBack:    _cleanLook(r.toggleBack),
     scale:      typeof r.scale === 'string' && /^(auto|page-width|page-fit|page-actual|\d+(\.\d+)?)$/.test(r.scale)
                   ? r.scale : d.scale,
   };
 }
 
+/** A look (mode + sliders) to switch back to from Original; null when absent or Original. */
+function _cleanLook(l) {
+  if (!l || typeof l !== 'object' || !MODES.has(l.mode) || l.mode === 'original') return null;
+  return {
+    mode:       l.mode,
+    brightness: clamp(l.brightness, 50, 150, 100),
+    contrast:   clamp(l.contrast,   50, 150, 100),
+  };
+}
+
 let _prefs = { ...DEFAULT_PREFS };
 let _timer = 0;
+
+// Another viewer tab saved its prefs: take them over, so this tab's next save does
+// not write back stale settings (e.g. turn a schedule set elsewhere off again).
+// Skipped while this tab has its own write pending.
+try {
+  chrome.storage?.onChanged?.addListener((changes, area) => {
+    if (area === 'local' && changes[STORAGE_KEY] && !_timer) {
+      _prefs = sanitize(changes[STORAGE_KEY].newValue);
+    }
+  });
+} catch (_) { /* no storage */ }
 
 export async function loadPrefs() {
   try {
@@ -61,6 +99,7 @@ export function savePrefs(partial) {
   _prefs = sanitize({ ..._prefs, ...partial });
   clearTimeout(_timer);
   _timer = setTimeout(() => {
+    _timer = 0;
     try { chrome.storage.local.set({ [STORAGE_KEY]: _prefs }); } catch (_) { /* no storage */ }
   }, 250);
 }

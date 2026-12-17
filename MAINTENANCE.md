@@ -119,6 +119,7 @@ Notes:
 | Logo, store images, promo tile | `assets/`, `logo.html` (`node make-promo-shot.js` regenerates the helper) |
 | Contact address | `support@bhyresh.me` (Cloudflare Email Routing → owner's inbox) |
 | Licences | `LICENSE`; PDF.js (Apache-2.0), Inter (OFL-1.1) and pdf-lib (MIT, `vendor/pdf-lib/LICENSE`) keep their own notices in the package |
+| Schedule, D toggle, shortcut list, recent files | `settings/schedule.js`, `shared/shortcuts.js` (the table behind the viewer's ? overlay), `settings/recent.js` (tests: `tests/schedule.test.mjs`, `tests/shortcuts.test.mjs`, `tests/recent.test.mjs`). A new viewer shortcut goes in `shared/shortcuts.js` too. |
 | Vector download (pdf-lib, copied to `vendor/pdf-lib/` by `build.js`) | `transformations/vector-export.js`, `transformations/vector-plan.js` (tests: `tests/vector-plan.test.mjs`, `tests/vector-export.test.mjs`) |
 
 ## When something breaks

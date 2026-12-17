@@ -160,12 +160,13 @@ nivra/
 ├── manifest.firefox.json # Firefox manifest (shipped as manifest.json by package-firefox.js)
 ├── _locales/en/          # Store name + description (messages.json)
 ├── background/           # PDF interception: sw.js (Chromium, declarativeNetRequest), sw.firefox.js (Firefox, webRequest)
-├── popup/                # Toolbar popup: on/off, open-a-PDF drop zone, update notice, shortcuts
+├── popup/                # Toolbar popup: on/off, open-a-PDF drop zone, recent files, update notice
 ├── open/                 # Firefox-only tab page to choose/drop a local PDF (the popup closes on file dialogs)
 ├── viewer/               # PDF viewer UI: viewer.html / viewer.js / glass.css / input.css
 ├── pdfjs/                # PDF.js build, fonts, cmaps, WASM decoders (copied by build.js)
 ├── transformations/      # Visual engine, Smart Dark (smart-dark/), print/export renderer
-├── settings/             # Preferences, profiles, per-site looks, popup→viewer file hand-off, update-check
+├── settings/             # Preferences, profiles, per-site looks, schedule, recent files, popup→viewer file hand-off, update-check
+├── shared/               # Small helpers used by popup and viewer (browser detection, shortcut list for the ? overlay)
 ├── tests/                # node --test unit tests
 ├── docs/                 # privacy, welcome, what's new and goodbye pages plus version.json (published with GitHub Pages)
 ├── assets/               # Icons and logo
@@ -228,6 +229,24 @@ To open PDFs saved on your computer by double-clicking, also enable **"Allow acc
 | **Sepia** | Warm paper with soft brown ink; photos keep their real colours |
 | **Custom** | Your own page background and text colours (pickers + presets such as Warm night and Amber) |
 | **Brightness / Contrast** | Real-time sliders, independent of mode |
+
+**Schedule:** the Appearance panel can switch looks by itself, by time of day (for example Reading from 07:00, Night from 19:00) or by following the system's dark/light setting.
+
+### Keyboard shortcuts
+
+| Keys | Action |
+|---|---|
+| **D** | Switch between Original and your current look |
+| **?** | Show every shortcut |
+| ↓ / ↑, Page Down / Page Up | Next / previous page |
+| R | Rotate |
+| Ctrl + / Ctrl − / Ctrl 0 | Zoom in / out / fit page |
+| Ctrl B | Thumbnails and outline |
+| Ctrl F, Enter / Shift Enter | Search, next / previous match |
+| Ctrl P | Print |
+| Esc | Close panels |
+
+On a Mac, ⌘ replaces Ctrl.
 
 ### Smart Dark engine (implemented)
 

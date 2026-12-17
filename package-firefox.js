@@ -28,6 +28,7 @@ const INCLUDE = [
   'open',
   'settings',
   'setup',
+  'shared',
   'transformations',
   'vendor',
   'viewer',

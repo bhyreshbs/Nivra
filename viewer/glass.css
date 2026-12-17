@@ -1109,6 +1109,88 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(0.9); }
 }
 .nivra-toast.is-visible { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
+/* ── Schedule (appearance panel) ───────────────────────────────────────────── */
+.nv-select, .nv-time {
+  color-scheme: dark;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--nv-fg);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.12);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.nv-select:hover, .nv-time:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.3); }
+.nv-select:focus-visible, .nv-time:focus-visible { outline: 2px solid rgba(255,255,255,0.55); outline-offset: 1px; }
+.nv-select option { background: #18181b; color: #f5f5f5; }
+.nv-time { width: 86px; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.nv-time[hidden], .schedule-detail[hidden], .schedule-hint[hidden] { display: none; }
+.schedule-detail { display: grid; gap: 6px; margin-top: 10px; }
+.schedule-row { display: flex; align-items: center; gap: 6px; }
+.schedule-row .nv-select { flex: 1; min-width: 0; }
+.schedule-label { width: 38px; flex-shrink: 0; font-size: 11.5px; color: var(--nv-fg-dim); }
+.schedule-hint { margin: 8px 2px 0; font-size: 10.5px; line-height: 1.4; color: var(--nv-fg-faint); }
+
+/* ── Keyboard shortcuts overlay ("?") ──────────────────────────────────────── */
+#shortcuts-modal[hidden] { display: none !important; }
+#shortcuts-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0,0,0,0.55);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  animation: nv-fade 0.3s ease-out;
+}
+#shortcuts-dialog {
+  width: min(560px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 18px 22px 20px;
+  border-radius: 18px;
+  background: #18181b;
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 18px 48px rgba(0,0,0,0.5);
+  animation: nv-pop 0.5s var(--nv-ease);
+}
+.shortcuts-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.shortcuts-head h2 { font-size: 15px; font-weight: 600; color: var(--nv-fg); }
+#shortcuts-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+#shortcuts-list .kbd-group:last-child { grid-column: 1 / -1; }
+.kbd-group-title {
+  margin: 14px 0 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nv-fg-faint);
+}
+.kbd-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 12.5px; color: var(--nv-fg-dim); }
+.kbd-keys { flex-shrink: 0; min-width: 96px; }
+.kbd-row kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: 11px;
+  text-align: center;
+  color: #fff;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.2);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.12);
+}
+@media (max-width: 600px) {
+  #shortcuts-list { grid-template-columns: 1fr; }
+}
+
 /* Small screens: keep blur cheap */
 @media (max-width: 900px) {
   :root { --nv-blur: blur(12px) saturate(0.35); }
