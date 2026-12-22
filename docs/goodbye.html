@@ -74,11 +74,11 @@
   </footer>
 </main>
 <script>
-  // The extension adds ?b=edge|opera|firefox|chrome; fall back to the user agent if it is missing.
+  // The extension adds ?b=edge|firefox|chrome; fall back to the user agent if it is missing.
   (function () {
     var ua = navigator.userAgent;
     var b = new URLSearchParams(location.search).get('b');
-    if (!b) b = /\bEdg\//.test(ua) ? 'edge' : /\bOPR\//.test(ua) ? 'opera' : /\bFirefox\//.test(ua) ? 'firefox' : 'chrome';
+    if (!b) b = /\bEdg\//.test(ua) ? 'edge' : /\bFirefox\//.test(ua) ? 'firefox' : 'chrome';
     var el = document.getElementById('store');
     if (b === 'edge') {
       el.textContent = '';
@@ -86,8 +86,6 @@
       a.href = 'https://microsoftedge.microsoft.com/addons/detail/kecobckfpgekkaempmadljlmfplkbalp';
       a.textContent = 'the Microsoft Edge Add-ons store';
       el.appendChild(a);
-    } else if (b === 'opera') {
-      el.textContent = 'the Opera add-ons store (coming soon)';
     } else if (b === 'firefox') {
       el.textContent = '';
       var f = document.createElement('a');

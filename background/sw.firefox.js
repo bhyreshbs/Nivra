@@ -1,7 +1,7 @@
 /**
  * Nivra Background Script: Firefox
  *
- * Loaded only by manifest.firefox.json (as an event page); Chrome, Edge and Opera use sw.js.
+ * Loaded only by manifest.firefox.json (as an event page); Chrome and Edge use sw.js.
  *
  * INTERACTION WITH FIREFOX'S BUILT-IN PDF VIEWER:
  * A blocking webRequest.onBeforeRequest listener redirects main_frame navigations to PDFs

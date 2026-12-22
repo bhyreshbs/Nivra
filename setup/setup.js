@@ -3,7 +3,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * Opened by the background script right after install. Shows whether the one
  * manual step is done, in red until it is:
- *   - Chromium (Edge, Chrome, Opera): "Allow access to file URLs" for local PDFs.
+ *   - Chromium (Edge, Chrome): "Allow access to file URLs" for local PDFs.
  *   - Firefox: site access (host permissions are opt-in there; file URLs are not
  *     available to add-ons at all).
  * The page re-checks by itself, so it turns green as soon as the user flips the switch.
@@ -13,8 +13,7 @@
   const ua = navigator.userAgent;
   const IS_FIREFOX = /\bFirefox\//.test(ua);
   const IS_EDGE = /\bEdg\//.test(ua);
-  const IS_OPERA = !IS_EDGE && /\bOPR\//.test(ua);
-  const EXT_PAGE = IS_EDGE ? 'edge' : IS_OPERA ? 'opera' : 'chrome';
+  const EXT_PAGE = IS_EDGE ? 'edge' : 'chrome';
 
   const $ = id => document.getElementById(id);
   const card = $('card');

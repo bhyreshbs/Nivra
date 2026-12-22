@@ -75,7 +75,7 @@
     <section class="card release" data-v="1.7.4" id="v1.7.4" data-toc="1.7.4">
       <h3>1.7.4</h3>
       <ul class="ticks">
-        <li><strong>Update notice.</strong> The Nivra popup now tells you when a newer version is available, with a button to update now (Edge, Chrome, Opera), the store link and step-by-step instructions if your browser has not updated yet.</li>
+        <li><strong>Update notice.</strong> The Nivra popup now tells you when a newer version is available, with a button to update now (Edge, Chrome), the store link and step-by-step instructions if your browser has not updated yet.</li>
       </ul>
     </section>
     <section class="card release" data-v="1.7.3" id="v1.7.3" data-toc="1.7.3">
@@ -104,9 +104,9 @@
     <section class="card release" data-v="1.7.0" id="v1.7.0" data-toc="1.7.0">
       <h3>1.7.0</h3>
       <ul class="ticks">
-        <li><strong>Opera and Firefox.</strong> Nivra now works in Opera and in Firefox (web PDF links; Firefox keeps local files in its own viewer).</li>
-        <li>One version number for every browser: Edge, Chrome, Opera and Firefox all ship the same release.</li>
-        <li>Opera and Edge get a fallback for when the browser's own PDF viewer opens first.</li>
+        <li><strong>Firefox.</strong> Nivra now works in Firefox (web PDF links; Firefox keeps local files in its own viewer).</li>
+        <li>One version number for every browser: Edge, Chrome and Firefox all ship the same release.</li>
+        <li>Edge gets a fallback for when the browser's own PDF viewer opens first.</li>
       </ul>
     </section>
     <section class="card release" data-v="1.6.1" id="v1.6.1" data-toc="1.6.1">
@@ -160,7 +160,6 @@
     // Browser-specific note. ?b= wins; the user agent is the fallback.
     var isFirefox = b === 'firefox' || (!b && /\bFirefox\//.test(ua));
     if (b === 'edge' || (!b && /\bEdg\//.test(ua))) url = 'edge://extensions';
-    else if (b === 'opera' || (!b && /\bOPR\//.test(ua))) url = 'opera://extensions';
     if (isFirefox) {
       document.getElementById('local-note').hidden = true;
       document.getElementById('ff-note').hidden = false;

@@ -31,9 +31,8 @@ const openDetail    = document.getElementById('open-nivra-detail');
 const btnFileAccess = document.getElementById('btn-file-access');
 
 const IS_EDGE = /\bEdg\//.test(navigator.userAgent);
-const IS_OPERA = !IS_EDGE && /\bOPR\//.test(navigator.userAgent);
 const IS_FIREFOX = /\bFirefox\//.test(navigator.userAgent);
-const BROWSER = IS_EDGE ? 'Edge' : IS_OPERA ? 'Opera' : IS_FIREFOX ? 'Firefox' : 'Chrome';
+const BROWSER = IS_EDGE ? 'Edge' : IS_FIREFOX ? 'Firefox' : 'Chrome';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const EXTENSION_ID = chrome.runtime.id;
@@ -260,7 +259,7 @@ document.addEventListener('drop', e => e.preventDefault());
 // ─── File URL Access ──────────────────────────────────────────────────────────
 function _openExtensionSettings() {
   chrome.tabs.create({
-    url: `${IS_EDGE ? 'edge' : IS_OPERA ? 'opera' : 'chrome'}://extensions/?id=${EXTENSION_ID}`
+    url: `${IS_EDGE ? 'edge' : 'chrome'}://extensions/?id=${EXTENSION_ID}`
   });
   window.close();
 }
@@ -434,7 +433,6 @@ const STORE_LINKS = {
 const UPDATE_STEPS = {
   Edge: 'Open edge://extensions, switch on Developer mode, then click Update.',
   Chrome: 'Open chrome://extensions, switch on Developer mode, then click Update.',
-  Opera: 'Open opera://extensions, switch on Developer mode, then click Update.',
   Firefox: 'Open the menu, choose Add-ons and themes, click the gear icon, then Check for Updates.',
 };
 

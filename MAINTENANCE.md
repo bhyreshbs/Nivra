@@ -25,11 +25,10 @@ After a PDF.js upgrade, open several different PDFs: a text document with an out
 ### 2. Watch for platform changes
 - Chrome Extensions "What's new" and the Manifest V3 / `declarativeNetRequest` notes
 - Microsoft Edge Add-ons developer policies
-- Opera: its Chromium version (`opera://about`) must stay at or above `minimum_chrome_version` in `manifest.json`
 - Firefox: the Extension Workshop blog and AMO policies (blocking `webRequest` in MV3, host-permission prompts, `data_collection_permissions`), and the current ESR (bump `strict_min_version` in `manifest.firefox.json` only when needed)
 - Anything that changes how PDF navigations are handled or how file URLs are permitted
 
-### 3. Test checklist (≈20 min in Edge and Chrome, plus ≈10 min each in Opera and Firefox)
+### 3. Test checklist (≈20 min in Edge and Chrome, plus ≈10 min in Firefox)
 Load `dist/` unpacked (`npm run package` first), then check:
 
 - [ ] A web PDF opens in Nivra; turning Nivra off in the popup restores the browser viewer
@@ -47,12 +46,6 @@ Load `dist/` unpacked (`npm run package` first), then check:
 - [ ] No red errors in the viewer console (F12) and none under the extension's Errors on `edge://extensions`
 - [ ] `npm test` passes
 - [ ] `node tests/baseline-check.js` shows only the files you meant to change in the Chromium package (then `--update` it)
-
-**Opera** (`npm run package:opera`, load `dist-opera/` on `opera://extensions`):
-- [ ] A web PDF opens in Nivra; toggling off restores Opera's viewer
-- [ ] A local PDF opens with "Allow access to file URLs" on; the popup banner and "Local file access" button open `opera://extensions`
-- [ ] Popup says "Opera"; the welcome page names Opera and its cube Extensions button; the goodbye page shows the Opera store line
-- [ ] A PDF with non-embedded standard fonts (e.g. plain Times/Courier text) and a CJK PDF render correctly: they use the base64-encoded fonts and CMaps
 
 **Firefox** (`npm run package:firefox`, then `npx web-ext run --source-dir dist-firefox`):
 - [ ] `npx web-ext lint --source-dir dist-firefox`: 0 errors (9 known warnings, listed in `STORE_LISTING.md`)
@@ -74,17 +67,16 @@ Load `dist/` unpacked (`npm run package` first), then check:
 ## Releasing an update
 
 1. Bump `version` in `manifest.json`, `manifest.firefox.json`, `package.json` (`npm version X --no-git-tag-version` also fixes `package-lock.json`) and the `v…` label in `popup/popup.html`. **Add the release to `docs/update.html` (top of the list, `data-v` = the version) and `CHANGELOG.md`**: Nivra opens the update page after every update, and `tests/update-page.test.mjs` fails if the newest entry is not the current version. Every browser always ships the same version, and for now releases stay in the 1.7.x series (next: 1.7.2, 1.7.3, …) unless you decide otherwise. Each new version must be higher than anything already on a store. **Update notice:** the popup shows "update available" when `docs/version.json` is higher than the installed version. Change `docs/version.json` (and push, so GitHub Pages serves it) only AFTER the new version is live on the stores; `tests/update-check.test.mjs` fails if it is ahead of `manifest.json`.
-2. `npm test`, `npm run build`, `npm run package:all` (or the three `package*` scripts one by one).
-3. Load `dist/` (Edge), `dist-opera/` (Opera) and `dist-firefox/` (Firefox) and run the checklist above.
+2. `npm test`, `npm run build`, `npm run package:all` (or the two `package*` scripts one by one).
+3. Load `dist/` (Edge) and `dist-firefox/` (Firefox) and run the checklist above.
 4. Commit, then tag the release: `git tag v<version>`.
 5. **Edge:** Partner Center → the extension → **Update** → upload `nivra-chromium-<version>.zip`, update the listing text/screenshots if anything visible changed, add certification notes (see `STORE_LISTING.md`), then submit.
-6. **Opera:** addons.opera.com developer dashboard → Nivra → upload `nivra-opera-<version>.zip` as a new version (not the Edge zip: Opera rejects PDF.js's raw font/CMap files).
-7. **Firefox:** build the upload from the tagged source (not the working copy; see "Firefox Add-ons" in `STORE_LISTING.md` for why and the exact commands), then AMO → Nivra → **Upload New Version** → `nivra-firefox-<version>.zip` plus `nivra-source-<version>.zip`, with the reviewer notes.
-8. Push: `git push && git push --tags`.
+6. **Firefox:** build the upload from the tagged source (not the working copy; see "Firefox Add-ons" in `STORE_LISTING.md` for why and the exact commands), then AMO → Nivra → **Upload New Version** → `nivra-firefox-<version>.zip` plus `nivra-source-<version>.zip`, with the reviewer notes.
+7. Push: `git push && git push --tags`.
 
 Notes:
 - Do not resubmit while a version is in review; it restarts the review.
-- Partner Center, Opera and AMO all reject a version number that was already used.
+- Partner Center and AMO both reject a version number that was already used.
 - AMO reviews each version and may ask for the source zip again; keep the tagged commit.
 - Avoid new permissions. A new permission can disable the extension for existing users until they approve it, and it triggers a fuller review.
 - Never load remote code (scripts, wasm, or `eval`). Everything must ship in the package.
@@ -109,14 +101,14 @@ Notes:
 
 | Item | Where |
 |---|---|
-| Store listing text, search terms, certification and reviewer notes (Edge, Opera, AMO) | `STORE_LISTING.md` |
+| Store listing text, search terms, certification and reviewer notes (Edge, AMO) | `STORE_LISTING.md` |
 | Firefox manifest and background script | `manifest.firefox.json`, `background/sw.firefox.js` (Chromium: `manifest.json`, `background/sw.js`) |
 | What's-new page and changelog (opened after every update) | `docs/update.html`, `CHANGELOG.md` |
 | Goodbye-page feedback form (Web3Forms account, key in the page, privacy policy mentions it) | `docs/goodbye.html`, `PRIVACY.md` |
 | Donate page (Razorpay Payment Button; its public ID is `BUTTON_ID` in the page, its amount field must be labelled "Amount", its redirect URL is `donate.html?thanks=1`; no key secret anywhere) | `docs/donate.html` (tests: `tests/donate-page.test.mjs`), "Donations" in `PRIVACY.md` and `docs/privacy.html` |
 | Pages Razorpay asks for (the name on them must match the Razorpay account: bhyreshbs; the refund rule is on `refunds.html`, `terms.html` and `donate.html`) | `docs/about.html`, `contact.html`, `pricing.html`, `terms.html`, `refunds.html` (tests: `tests/site-nav.test.mjs`) |
 | Site look (viewer tokens, Inter in `docs/fonts/`, travelling selection) | `docs/nivra.css`, `docs/glide.js` (the travelling tile), `docs/nav.js` (menu), `docs/toc.js` (contents beside What's new and Privacy; one link per `data-toc`) |
-| Release zips | `nivra-chromium-<version>.zip` (Edge, Chrome), `nivra-opera-<version>.zip`, `nivra-firefox-<version>.zip` + `nivra-source-<version>.zip`; all built by `npm run package:all` |
+| Release zips | `nivra-chromium-<version>.zip` (Edge, Chrome), `nivra-firefox-<version>.zip` + `nivra-source-<version>.zip`; all built by `npm run package:all` |
 | Chromium package baseline | `tests/baseline.json` (`node tests/baseline-check.js --update` after an intended release) |
 | Privacy policy (source and published page) | `PRIVACY.md`, `docs/privacy.html` (GitHub Pages from `/docs`) |
 | Logo, store images, promo tile | `assets/`, `logo.html` (`node make-promo-shot.js` regenerates the helper) |

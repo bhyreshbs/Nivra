@@ -1,6 +1,6 @@
 # Changelog
 
-Every browser (Edge, Chrome, Opera, Firefox) ships the same version number. Each release is also
+Every browser (Edge, Chrome, Firefox) ships the same version number. Each release is also
 listed, in user-facing wording, on `docs/update.html`, which Nivra opens after every update.
 Add the new entry to both files when you bump the version.
 
@@ -9,7 +9,7 @@ Add the new entry to both files when you bump the version.
 - New look in the viewer, popup, setup window, Firefox file window and site: solid ink surfaces, bone paper for what is selected, outlined 4px tiles, icons on a 16px grid. The logo is redrawn light on the left, dark on the right.
 - Travelling selection (`viewer/glider.js`): one shape per group (sidebar tabs, profiles, display modes, colours, page sizes, thumbnails) slides to the selected item. The popup switch and the site's menu, contents list, display modes and amounts do the same (`docs/glide.js`).
 - Two-page view: the sidebar marks every page in view, and the page number holds still during a page change.
-- Print: the background covers the whole sheet. The vector copy (Edge, Chrome, Opera) is laid out on the local paper size (`transformations/print-paper.js`: Letter or A4 by region) in the page's own edge colour. Firefox gets absolute page sizes and a repeated backdrop, because its `vh` leaves out the default margins in print and it paints the document background white unless "Print backgrounds" is on.
+- Print: the background covers the whole sheet. The vector copy (Edge, Chrome) is laid out on the local paper size (`transformations/print-paper.js`: Letter or A4 by region) in the page's own edge colour. Firefox gets absolute page sizes and a repeated backdrop, because its `vh` leaves out the default margins in print and it paints the document background white unless "Print backgrounds" is on.
 - Firefox: the popup's "Choose a PDF" opens a small window (`open/open.html`) instead of a tab; the PDF opens in the original window.
 - Firefox: the popup no longer has recent files, "Open in Nivra" or "Site access" rows. Recent files are not recorded there, and `nivraRecent` is deleted on update. Site access is asked for in the red banner; once granted, the PDF in the current tab moves into Nivra.
 - Popup: green Donate button, linking to the new donate page (`docs/donate.html`, Razorpay Payment Button).
@@ -23,7 +23,7 @@ Add the new entry to both files when you bump the version.
 - Privacy policy lists the saved reading positions and custom colours.
 - "Download in this mode" keeps the PDF's real text and vector graphics instead of photographing every page (the old export was 180 dpi JPEG pages, so text looked soft and could not be selected). Each page's original content is kept as a Form XObject and recoloured with PDF blend modes (`transformations/vector-plan.js`, `transformations/vector-export.js`, using pdf-lib 1.17.1 in `vendor/pdf-lib/`): text stays sharp at any zoom, selectable and searchable; links, bookmarks and metadata are kept; photos keep their real colours in Smart Dark, Sepia and Custom; files are usually smaller. Brightness, contrast, invert and the Sepia / Custom colours match the screen exactly; Smart Dark is very close; High Contrast leaves out its small saturation boost. Highlights and other markup (underline, strike-out, ink, shapes, stamps, note icons) are painted into the recoloured page, so they look as on screen (left as annotations, a yellow highlight turned into a black band on a dark page); the annotations keep their comments and popups. Links and form fields are untouched. Encrypted or damaged files fall back to page images, now at 300 dpi and JPEG quality 0.95 (was 180 dpi, 0.92).
 - Smart Dark sidebar thumbnails keep small pictures (such as a logo) in their real colours, like the page does; before, a picture under 24 px at thumbnail size was darkened in the thumbnail only.
-- Print is as sharp as the download: in Chrome, Edge and Opera it prints the same vector copy, through the browser's own PDF viewer in a hidden frame (before, pages were printed as 150 dpi images, so text looked soft). Highlights print as on screen. The vector copy asks for actual-size printing (/ViewerPreferences /PrintScaling /None), so a dark or tinted page is not shrunk inside a white frame; the printer's own unprintable edge still applies unless it prints borderless. Firefox, a browser with its PDF viewer turned off, and encrypted files still print page images, now at 300 dpi (200 dpi above 50 pages, 150 dpi above 200) and JPEG quality 0.95.
+- Print is as sharp as the download: in Chrome and Edge it prints the same vector copy, through the browser's own PDF viewer in a hidden frame (before, pages were printed as 150 dpi images, so text looked soft). Highlights print as on screen. The vector copy asks for actual-size printing (/ViewerPreferences /PrintScaling /None), so a dark or tinted page is not shrunk inside a white frame; the printer's own unprintable edge still applies unless it prints borderless. Firefox, a browser with its PDF viewer turned off, and encrypted files still print page images, now at 300 dpi (200 dpi above 50 pages, 150 dpi above 200) and JPEG quality 0.95.
 - Schedule (Appearance panel): switch looks automatically, either by time of day (a Day profile from a start time, a Night profile from another; nights may cross midnight) or by following the system's dark/light setting. Checked when the viewer opens, every 30 seconds, when the tab comes back into view and when the system theme changes. A look you pick by hand stays until the next switch; a look pinned with "Remember for this site" pauses the schedule on that site. New prefs `schedule`, `scheduleDay`, `scheduleNight`, `dayStart`, `nightStart`.
 - **D** flips between Original and your current look (the look to return to is kept in `toggleBack`, so it survives a reload). **?** opens a list of every viewer shortcut (`shared/shortcuts.js`), with ⌘ on a Mac. The popup no longer has its own Keyboard Shortcuts panel.
 - Recent files in the popup: the last 5 PDFs you opened, with where they came from, the page you reached and when. Kept only on this device (`nivraRecent`, last 10: name, address, PDF fingerprint, time), never recorded in private/incognito windows, and removable one by one or all at once. Files picked or dropped in the popup have no address to reopen, so choosing one opens the file picker again. If the file is already open in a viewer tab (same address, or the same PDF by fingerprint, so picked files count too), the popup switches to that tab instead of opening a second copy; private windows are never picked.
@@ -56,11 +56,10 @@ Add the new entry to both files when you bump the version.
 - Red "!" badge on the toolbar icon and a red banner in the popup while that step is missing.
 - Nivra opens `docs/update.html` after every update so users can see what changed.
 - Goodbye page: working feedback form (Web3Forms).
-- Separate store packages: `nivra-chromium-<version>.zip` (Edge, Chrome), `nivra-opera-<version>.zip`, `nivra-firefox-<version>.zip`; `npm run package:all` builds all three.
+- Separate store packages: `nivra-chromium-<version>.zip` (Edge, Chrome), `nivra-firefox-<version>.zip`; `npm run package:all` builds both.
 
 ## 1.7.0
 
-- Opera support (same code as Chromium; its own package with PDF.js fonts/CMaps base64-encoded for the Opera store).
 - Firefox build: `webRequest` redirect, site-access prompt, local files left to Firefox's viewer.
 - One shared version number for all browsers.
 

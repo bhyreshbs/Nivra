@@ -801,7 +801,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       // around in a document's fonts (e.g. "TT: undefined function: 22"), which Chrome
       // and Edge then list under the extension's Errors. They are harmless.
       verbosity:           pdfjsLib.VerbosityLevel.ERRORS,
-      // Fonts, CMaps, WASM decoders, ICC profile (see binary-data.js for the Opera layout).
+      // Fonts, CMaps, WASM decoders, ICC profile.
       ...binaryDataOptions(pdfjsUrl),
     });
 
@@ -1629,7 +1629,7 @@ async function _downloadTransformed() {
 // Prints the CURRENT mode with the current brightness/contrast, as on screen.
 // Switch to Original first for an ink-friendly printout.
 //
-// First choice (Chrome, Edge, Opera): the same vector copy as "Download in this
+// First choice (Chrome, Edge): the same vector copy as "Download in this
 // mode", loaded into a hidden frame and printed by the browser's own PDF viewer,
 // so text is as sharp as the printer allows and highlights look as on screen.
 // Unlike the download, its pages are laid out on the usual paper here (A4 or

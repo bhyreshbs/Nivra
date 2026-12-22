@@ -5,7 +5,6 @@ Live listings: Edge https://microsoftedge.microsoft.com/addons/detail/kecobckfpg
 | Store | Status | Upload |
 |---|---|---|
 | Microsoft Edge Add-ons | Published | `nivra-chromium-<version>.zip` (`npm run package`) |
-| Opera Add-ons | Submitted 28 Oct 2026, awaiting moderation | `nivra-opera-<version>.zip` (`npm run package:opera`) |
 | Firefox Add-ons (AMO) | Published | `nivra-firefox-<version>.zip` (`npm run package:firefox`) + source zip |
 | Chrome Web Store | Coming soon | `nivra-chromium-<version>.zip` |
 
@@ -46,11 +45,10 @@ Everything happens on your device. No accounts, no uploads, no analytics, no rem
 Tip: to open PDFs saved on your computer by double-clicking them, turn on "Allow access to file URLs" for Nivra in edge://extensions.
 
 Per-store tip line (replace the one above):
-- Opera: `Tip: to open PDFs saved on your computer by double-clicking them, turn on "Allow access to file URLs" for Nivra in opera://extensions.`
 - Firefox: `Tip: allow Nivra's site access when the popup asks so PDF links open in Nivra. Firefox keeps local files in its own viewer; to read one in Nivra, click the Nivra icon and then "Choose a PDF".`
 
 ## Category
-Productivity (Opera: Productivity; Firefox: "Appearance" or "Other", plus the "Productivity" tag if offered)
+Productivity (Firefox: "Appearance" or "Other", plus the "Productivity" tag if offered)
 
 ## Search terms (≤7)
 pdf, dark mode, pdf viewer, night mode, invert, reader, accessibility
@@ -65,22 +63,6 @@ On first install Nivra opens a static welcome page and a small setup window (an 
 To test: open any https://…/file.pdf link — it should open in Nivra. Toggle Nivra off in the toolbar popup to restore the browser viewer. Drop a PDF on the popup's "Drop a PDF here" box, or click the box, to open a local file.
 
 The popup's Donate link opens a page on the site above in a new tab. Donating is optional and unlocks nothing, and the extension contains no payment code.
-
----
-
-## Opera Add-ons (addons.opera.com)
-
-Free. Sign in at https://addons.opera.com/developer/, **Upload new extension**, choose `nivra-opera-<version>.zip` from `npm run package:opera`.
-
-- **Why a separate zip:** Opera's uploader rejects some binary file types PDF.js ships ("Invalid type on file: pdfjs/web/standard_fonts/FoxitDingbats.pfb"). The Opera package is the Chromium package with PDF.js's standard fonts and CMaps stored as base64 text (`<file>.txt`, decoded by `viewer/binary-data.js`) and the CMYK ICC profile left out (PDF.js then uses its built-in CMYK conversion). Do not upload `nivra-<version>.zip` to Opera.
-
-- Before uploading, check Opera's Chromium version (`opera://about`) is at least `minimum_chrome_version` in `manifest.json` (147). If Opera is behind, Opera users cannot install it; wait, or lower the minimum in a separate Chromium release after testing.
-- Screenshots: 1280×800 (reuse the Edge ones). Icon: `assets/nivra-300.png` scaled as requested.
-- Opera may ask for sources of minified code: the only minified-looking files are PDF.js (`pdfjs/`, unmodified `pdfjs-dist@6.2.108` from npm; fonts and CMaps base64-encoded by `package-opera.js`) and the Tailwind output `viewer/viewer.css` (from `viewer/input.css`). Point them to the GitHub repo and `npm ci && npm run build && npm run package:opera`.
-
-**Notes for the moderator (paste)**
-Nivra replaces Opera's built-in PDF viewer by redirecting navigations to .pdf URLs (declarativeNetRequest) to its own viewer page, which renders the file with a bundled, unmodified copy of PDF.js (Apache-2.0). Because Opera's own viewer can win the race against that rule, a `tabs.onUpdated` listener (no extra permission) redirects tabs that still show a .pdf URL. `host_permissions` are limited to URLs ending in .pdf (http, https, file) — needed to read the document. `storage` holds user settings; `activeTab` lets the popup detect a PDF in the current tab. `wasm-unsafe-eval` in the CSP is required by PDF.js's WebAssembly image decoders. No remote code, no analytics. The welcome and uninstall pages are static pages on bhyreshbs.github.io/Nivra and receive only the version and `b=opera`. The popup's Donate link opens a page on that site; donating is optional and unlocks nothing, and the extension contains no payment code.
-To test: open any https://…/file.pdf link — it opens in Nivra; toggle Nivra off in the popup to get Opera's viewer back. For local PDFs enable "Allow access to file URLs" on opera://extensions, or drop a PDF on the popup.
 
 ---
 
@@ -141,9 +123,9 @@ To test: allow site access from the toolbar popup when prompted, then open any h
 ## Still needed from you (can't be generated)
 - Store logo 300×300 PNG (`assets/Logo.png` can be resized) and 1–6 screenshots at 1280×800 (e.g. Smart Dark page, appearance panel, outline sidebar, popup). Take Firefox screenshots of the popup's site-access state for AMO.
 - Optional: small promo tile 440×280 (draft at the bottom of `logo.html`), YouTube demo link.
-- Developer accounts: Partner Center, Opera Add-ons and AMO (all free).
+- Developer accounts: Partner Center and AMO (both free).
 
 Privacy policy URL: https://bhyreshbs.github.io/Nivra/privacy.html
 Website URL (optional): https://bhyresh.me
 Support contact (optional): support@bhyresh.me (forwards to the owner's inbox; do not use a personal address)
-Logo: `assets/nivra-300.png` (300×300). Rebuild before uploading: `npm run build` then `npm run package` (Edge), `npm run package:opera` (Opera) or `npm run package:firefox` (Firefox).
+Logo: `assets/nivra-300.png` (300×300). Rebuild before uploading: `npm run build` then `npm run package` (Edge) or `npm run package:firefox` (Firefox).

@@ -120,7 +120,6 @@ function runSetup({ ua, reply, granted = false, origins = ['*://*/*.pdf*', 'file
 
 const CHROME = 'Mozilla/5.0 Chrome/147.0 Safari/537.36';
 const EDGE = CHROME + ' Edg/147.0';
-const OPERA = CHROME + ' OPR/131.0';
 const FIREFOX = 'Mozilla/5.0 (Windows NT 10.0; rv:145.0) Gecko/20100101 Firefox/145.0';
 
 test('setup window is red and polls while local files are not allowed', async () => {
@@ -135,7 +134,7 @@ test('setup window is red and polls while local files are not allowed', async ()
 });
 
 test('the settings button opens the right extensions page per browser', async () => {
-  for (const [ua, scheme] of [[CHROME, 'chrome'], [EDGE, 'edge'], [OPERA, 'opera']]) {
+  for (const [ua, scheme] of [[CHROME, 'chrome'], [EDGE, 'edge']]) {
     const p = runSetup({ ua, reply: { allowed: false } });
     await tick();
     p.el.primary.onclick();

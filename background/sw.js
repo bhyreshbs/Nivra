@@ -29,8 +29,7 @@ const SITE_URL = 'https://bhyreshbs.github.io/Nivra/';
 
 function _sitePage(name, extra = '') {
   const edge = /\bEdg\//.test(navigator.userAgent);
-  const opera = !edge && /\bOPR\//.test(navigator.userAgent);
-  return `${SITE_URL}${name}?v=${chrome.runtime.getManifest().version}&b=${edge ? 'edge' : opera ? 'opera' : 'chrome'}${extra}`;
+  return `${SITE_URL}${name}?v=${chrome.runtime.getManifest().version}&b=${edge ? 'edge' : 'chrome'}${extra}`;
 }
 
 function _registerUninstallPage() {
@@ -112,10 +111,6 @@ async function _syncRuleWithStorage() {
 const _isEdge = /\bEdg(e|A|iOS)?\//.test(navigator.userAgent) ||
   !!navigator.userAgentData?.brands?.some(b => b.brand === 'Microsoft Edge');
 
-// Opera is Chromium with the same built-in viewer race and file-URL toggle
-// (opera://extensions), so it reuses the Edge fallback below.
-const _isOpera = !_isEdge && /\bOPR\//.test(navigator.userAgent);
-
 const PDF_URL_RE = /^(https?|file):\/\/[^?#]*\.pdf(?:\?[^#]*)?(?:#.*)?$/i;
 
 function _isFileAccessAllowed() {
@@ -134,7 +129,7 @@ async function _isEnabled() {
   return result[STORAGE_KEY] !== undefined ? result[STORAGE_KEY] : true;
 }
 
-if (_isEdge || _isOpera) {
+if (_isEdge) {
   // Re-assert the rule whenever the worker wakes; idempotent.
   _syncRuleWithStorage().catch(err => console.error('[Nivra SW] Edge rule sync failed:', err));
 

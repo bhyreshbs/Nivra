@@ -33,10 +33,10 @@ test('an update opens the update page with the new and old version', async () =>
 });
 
 test('the update page carries the browser family', async () => {
-  const { L, tabs } = loadSw('Mozilla/5.0 Chrome/147.0 Safari/537.36 OPR/131.0');
+  const { L, tabs } = loadSw('Mozilla/5.0 Chrome/147.0 Safari/537.36 Edg/147.0');
   await L.installed({ reason: 'update', previousVersion: '1.7.0' });
   await tick();
-  assert.match(tabs[0], /update\.html\?v=1\.7\.1&b=opera&from=1\.7\.0$/);
+  assert.match(tabs[0], /update\.html\?v=1\.7\.1&b=edge&from=1\.7\.0$/);
 });
 
 test('browser updates and reloads of the same version do not open it', async () => {
