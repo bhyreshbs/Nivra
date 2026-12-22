@@ -22,7 +22,7 @@ Nivra opens PDFs in a fast, local viewer that makes them easier on your eyes —
 
 **Display modes**
 - Smart Dark — dark pages with photos, charts and diagrams kept in their real colors, on the page and in the thumbnails
-- Original, True Invert, Grayscale and High Contrast
+- Original, True Invert, Grayscale, High Contrast, Sepia and your own Custom colours
 - Brightness and contrast sliders
 - One-click profiles: Reading, Night, Study, Focus, Original
 - "Remember for this site" (or for local files) to keep a look per website
@@ -32,7 +32,7 @@ Nivra opens PDFs in a fast, local viewer that makes them easier on your eyes —
 - Page thumbnails and an outline (bookmarks) panel
 - Search, zoom, fit-to-page/width (opens fit to page), two-page view, rotate
 - Document properties, print, and download a transformed copy
-- Open any local PDF by dropping it on the Nivra popup
+- Open any local PDF from the Nivra popup
 - A compact bottom bar that collapses out of the way
 - Keyboard shortcuts: D flips between Original and your look, ? lists them all (Ctrl+F search, Ctrl+B sidebar, R rotate, Ctrl+P print)
 - Schedule: switch to Night in the evening and back to Reading in the morning, or follow your system's dark mode
@@ -47,7 +47,7 @@ Tip: to open PDFs saved on your computer by double-clicking them, turn on "Allow
 
 Per-store tip line (replace the one above):
 - Opera: `Tip: to open PDFs saved on your computer by double-clicking them, turn on "Allow access to file URLs" for Nivra in opera://extensions.`
-- Firefox: `Tip: allow Nivra's site access when the popup asks so PDF links open in Nivra. Firefox keeps local files in its own viewer; drop one on the Nivra popup to read it in Nivra.`
+- Firefox: `Tip: allow Nivra's site access when the popup asks so PDF links open in Nivra. Firefox keeps local files in its own viewer; to read one in Nivra, click the Nivra icon and then "Choose a PDF".`
 
 ## Category
 Productivity (Opera: Productivity; Firefox: "Appearance" or "Other", plus the "Productivity" tag if offered)
@@ -62,7 +62,9 @@ Nivra replaces the browser's built-in PDF viewer by redirecting navigations to .
 
 On first install Nivra opens a static welcome page and a small setup window (an extension page that shows whether "Allow access to file URLs" is on); after an update it opens a static "what's new" page; and it registers an uninstall URL for a static goodbye page. The three pages are on bhyreshbs.github.io/Nivra (hosted by GitHub Pages). Only the extension version and browser family are in the URL; there are no analytics. On Edge a `tabs.onUpdated` fallback redirects tabs that still show a .pdf URL; it uses the existing host permissions and adds none.
 
-To test: open any https://…/file.pdf link — it should open in Nivra. Toggle Nivra off in the toolbar popup to restore the browser viewer. Drop a PDF on the popup's "Open a PDF" area to open a local file.
+To test: open any https://…/file.pdf link — it should open in Nivra. Toggle Nivra off in the toolbar popup to restore the browser viewer. Drop a PDF on the popup's "Drop a PDF here" box, or click the box, to open a local file.
+
+The popup's Donate link opens a page on the site above in a new tab. Donating is optional and unlocks nothing, and the extension contains no payment code.
 
 ---
 
@@ -77,7 +79,7 @@ Free. Sign in at https://addons.opera.com/developer/, **Upload new extension**, 
 - Opera may ask for sources of minified code: the only minified-looking files are PDF.js (`pdfjs/`, unmodified `pdfjs-dist@6.2.108` from npm; fonts and CMaps base64-encoded by `package-opera.js`) and the Tailwind output `viewer/viewer.css` (from `viewer/input.css`). Point them to the GitHub repo and `npm ci && npm run build && npm run package:opera`.
 
 **Notes for the moderator (paste)**
-Nivra replaces Opera's built-in PDF viewer by redirecting navigations to .pdf URLs (declarativeNetRequest) to its own viewer page, which renders the file with a bundled, unmodified copy of PDF.js (Apache-2.0). Because Opera's own viewer can win the race against that rule, a `tabs.onUpdated` listener (no extra permission) redirects tabs that still show a .pdf URL. `host_permissions` are limited to URLs ending in .pdf (http, https, file) — needed to read the document. `storage` holds user settings; `activeTab` lets the popup detect a PDF in the current tab. `wasm-unsafe-eval` in the CSP is required by PDF.js's WebAssembly image decoders. No remote code, no analytics. The welcome and uninstall pages are static pages on bhyreshbs.github.io/Nivra and receive only the version and `b=opera`.
+Nivra replaces Opera's built-in PDF viewer by redirecting navigations to .pdf URLs (declarativeNetRequest) to its own viewer page, which renders the file with a bundled, unmodified copy of PDF.js (Apache-2.0). Because Opera's own viewer can win the race against that rule, a `tabs.onUpdated` listener (no extra permission) redirects tabs that still show a .pdf URL. `host_permissions` are limited to URLs ending in .pdf (http, https, file) — needed to read the document. `storage` holds user settings; `activeTab` lets the popup detect a PDF in the current tab. `wasm-unsafe-eval` in the CSP is required by PDF.js's WebAssembly image decoders. No remote code, no analytics. The welcome and uninstall pages are static pages on bhyreshbs.github.io/Nivra and receive only the version and `b=opera`. The popup's Donate link opens a page on that site; donating is optional and unlocks nothing, and the extension contains no payment code.
 To test: open any https://…/file.pdf link — it opens in Nivra; toggle Nivra off in the popup to get Opera's viewer back. For local PDFs enable "Allow access to file URLs" on opera://extensions, or drop a PDF on the popup.
 
 ---
@@ -89,14 +91,14 @@ Free. Sign in at https://addons.mozilla.org/developers/, **Submit a New Add-on**
 - Add-on id: `nivra@bhyresh.me` (`manifest.firefox.json`). It is permanent once the first version is uploaded.
 - Minimum Firefox 140 (desktop) / 142 (Android); `data_collection_permissions: none` is declared in the manifest.
 - **Source code:** answer "Yes" to "Do you need to submit source code?" (PDF.js and the Tailwind CSS are machine-generated) and upload `nivra-source-<version>.zip`.
-- **Build the upload from that source zip**, not from your working copy. On Windows `core.autocrlf=true` checks files out with CRLF, while the archive (and the reviewer) has LF, so a zip built from the working copy would differ from the reviewer's build in every text file:
+- **Build the upload from that source zip**, not from your working copy. On Windows `core.autocrlf=true` checks files out with CRLF, while the reviewer's source zip should have LF, so a zip built from the working copy would differ in every text file. `git archive` converts to CRLF too under that setting, so switch it off for both archives:
   ```
-  git tag v<version> && git archive --format=zip -o nivra-source-<version>.zip v<version>
-  rm -rf ../nivra-amo && mkdir ../nivra-amo && git archive v<version> | tar -x -C ../nivra-amo
+  git tag v<version> && git -c core.autocrlf=false archive --format=zip -o nivra-source-<version>.zip v<version>
+  rm -rf ../nivra-amo && mkdir ../nivra-amo && git -c core.autocrlf=false archive v<version> | tar -x -C ../nivra-amo
   cd ../nivra-amo && npm ci && npm run build && npm run package:firefox
   ```
   Upload `../nivra-amo/nivra-firefox-<version>.zip` and `nivra-source-<version>.zip`.
-- Run `npx web-ext lint --source-dir dist-firefox` first. Expected (1.7.5): 0 errors and 9 warnings: 4 `UNSAFE_VAR_ASSIGNMENT` inside unmodified PDF.js files (`pdfjs/build/pdf.mjs`, `pdfjs/build/pdf.worker.mjs`, `pdfjs/web/pdf_viewer.mjs` ×2); 1 for `import()` of the bundled pdf-lib file in `transformations/vector-export.js`; 2 × `runtime.requestUpdateCheck` (`popup/popup.js`) and 2 × `extension.inIncognito` (`viewer/viewer.js`), both feature-detected and unused on Firefox.
+- Run `npx web-ext lint --source-dir dist-firefox` first. Expected (1.8.0): 0 errors and 9 warnings: 4 `UNSAFE_VAR_ASSIGNMENT` inside unmodified PDF.js files (`pdfjs/build/pdf.mjs`, `pdfjs/build/pdf.worker.mjs`, `pdfjs/web/pdf_viewer.mjs` ×2); 1 for `import()` of the bundled pdf-lib file in `transformations/vector-export.js`; 2 × `runtime.requestUpdateCheck` (`popup/popup.js`) and 2 × `extension.inIncognito` (`viewer/viewer.js`), both feature-detected and unused on Firefox.
 - Privacy policy: https://bhyreshbs.github.io/Nivra/privacy.html. Support email: support@bhyresh.me. Homepage: https://bhyresh.me.
 - Licence: choose the one in `LICENSE`.
 
@@ -114,7 +116,9 @@ Permissions:
 
 Read aloud (since 1.7.5) uses the page's own speechSynthesis (Web Speech API) with voices installed on the device; no permission is used and no text is sent anywhere by Nivra. Presentation mode uses the Fullscreen API.
 
-Local files: Firefox does not expose file:// URLs to webRequest or to extension pages, so local PDFs stay in Firefox's viewer. Users can open one in Nivra by dropping it on the popup (read as a File and handed to the viewer through IndexedDB).
+Local files: Firefox does not expose file:// URLs to webRequest or to extension pages, so local PDFs stay in Firefox's viewer. Users can open one in Nivra with "Choose a PDF" in the popup, which opens a small extension window (open/open.html) with a file picker and drop area; the file is read as a File and handed to the viewer through IndexedDB.
+
+Donations: the popup's Donate link opens a page on bhyreshbs.github.io/Nivra in a new tab. Donating is optional and unlocks nothing; the add-on contains no payment code.
 
 Third-party code (unmodified, verifiable against npm):
 - pdfjs-dist 6.2.108 (Apache-2.0): pdfjs/build/pdf.mjs, pdfjs/build/pdf.worker.mjs, pdfjs/web/pdf_viewer.mjs, pdf_viewer.css, images, cmaps, standard_fonts, wasm, iccs. 4 of the linter warnings are inside these files. The others: transformations/vector-export.js imports the bundled vendor/pdf-lib file (a constant extension URL, not remote code); popup/popup.js calls runtime.requestUpdateCheck and viewer/viewer.js reads extension.inIncognito only when they exist, so on Firefox those lines do nothing.
@@ -124,13 +128,13 @@ Third-party code (unmodified, verifiable against npm):
 All other JavaScript is hand-written, unminified source.
 
 How to reproduce the build (from the uploaded source zip):
-1. Node.js 24 (built with v24.15.0, npm 11.12.1). Windows, macOS or Linux; the zip step uses the system `tar` (bsdtar).
+1. Node.js 24 (built with v24.22.3, npm 12.2.3). Windows, macOS or Linux; the zip step uses the system `tar` (bsdtar).
 2. `npm ci` (exact versions from package-lock.json)
 3. `npm run build` (generates viewer/viewer.css with Tailwind and copies PDF.js, fonts and decoders from node_modules)
 4. `npm run package:firefox`
 5. The extension files are in `dist-firefox/`, identical to the contents of the uploaded `nivra-firefox-<version>.zip` (the zip itself differs only in timestamps). The uploaded zip was built this way from this same source archive, and the build is deterministic: two clean builds produce byte-identical `dist-firefox/`.
 
-To test: allow site access from the toolbar popup when prompted, then open any https://…/file.pdf link — it opens in Nivra. Switch Nivra off in the popup and reload: Firefox's own viewer is used. Drop a PDF on the popup's "Open a PDF" area to open a local file.
+To test: allow site access from the toolbar popup when prompted, then open any https://…/file.pdf link — it opens in Nivra. Switch Nivra off in the popup and reload: Firefox's own viewer is used. Click "Choose a PDF" in the popup to open a local file.
 
 ---
 

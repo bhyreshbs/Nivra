@@ -8,7 +8,7 @@ Nivra is a PDF viewer extension for Microsoft Edge, Opera, Firefox and other Chr
 
 - PDFs are opened, rendered and recolored **locally in your browser**. They are never uploaded to Nivra or to any server run by the developer.
 - When you open a PDF from a web address, your browser downloads it from that website exactly as it would without Nivra (using your normal cookies for that site, so PDFs behind a login still open).
-- PDFs you choose or drop in the Nivra popup are held temporarily in your browser's local storage so the viewer tab can open them, then removed. Anything left behind is deleted within a day.
+- PDFs you choose or drop in the Nivra popup (in Firefox, in the small window it opens) are held temporarily in your browser's local storage so the viewer tab can open them, then removed. Anything left behind is deleted within a day.
 - Downloaded or printed "transformed" copies are generated on your device.
 - Read aloud uses your browser's built-in speech. Nivra lists only voices installed on your device, so the text is spoken without leaving it. If you choose "More voices (online)" and confirm, the browser's online voices (for example Google or Microsoft voices) are offered too; with one of those, the text being read is sent to that browser maker's speech service. You can switch back to device voices at any time.
 
@@ -58,7 +58,7 @@ The donate page on this site is optional, and Nivra works the same whether you u
 | `storage` | Save the settings listed above. |
 | `activeTab` | Let the toolbar popup see whether the current tab is a PDF, so switching Nivra on or off moves that PDF into or out of Nivra. |
 
-Firefox does not let add-ons open files from your computer, so local PDFs stay in Firefox's own viewer unless you drop one on the Nivra popup.
+Firefox does not let add-ons open files from your computer, so local PDFs stay in Firefox's own viewer unless you open one with "Choose a PDF" in the Nivra popup.
 
 ## Contact
 

@@ -35,7 +35,7 @@ Load `dist/` unpacked (`npm run package` first), then check:
 - [ ] A web PDF opens in Nivra; turning Nivra off in the popup restores the browser viewer
 - [ ] A local PDF opens (with "Allow access to file URLs" on) and via the popup drop zone / picker
 - [ ] Smart Dark: photos stay in colour on a normal document, on a document with a diagonal watermark, and on a scanned page; thumbnails match
-- [ ] All five modes, the profiles, brightness / contrast; settings restored after reload
+- [ ] All seven modes, the profiles, brightness / contrast; settings restored after reload
 - [ ] "Remember for this site" (web) and "for local files"
 - [ ] Outline tab (on a PDF with bookmarks and one without), search, zoom, fit, two-page view, rotate (button + R)
 - [ ] Print (also a Letter PDF on A4 paper: no white strips), download transformed copy, document properties
@@ -50,12 +50,12 @@ Load `dist/` unpacked (`npm run package` first), then check:
 
 **Opera** (`npm run package:opera`, load `dist-opera/` on `opera://extensions`):
 - [ ] A web PDF opens in Nivra; toggling off restores Opera's viewer
-- [ ] A local PDF opens with "Allow access to file URLs" on; the popup banner and "File URL Access" button open `opera://extensions`
+- [ ] A local PDF opens with "Allow access to file URLs" on; the popup banner and "Local file access" button open `opera://extensions`
 - [ ] Popup says "Opera"; the welcome page names Opera and its cube Extensions button; the goodbye page shows the Opera store line
 - [ ] A PDF with non-embedded standard fonts (e.g. plain Times/Courier text) and a CJK PDF render correctly: they use the base64-encoded fonts and CMaps
 
 **Firefox** (`npm run package:firefox`, then `npx web-ext run --source-dir dist-firefox`):
-- [ ] `npx web-ext lint --source-dir dist-firefox`: 0 errors (4 known PDF.js warnings)
+- [ ] `npx web-ext lint --source-dir dist-firefox`: 0 errors (9 known warnings, listed in `STORE_LISTING.md`)
 - [ ] Popup asks for site access; after "Allow site access" a web PDF opens in Nivra, and the red box then says local PDFs open in Firefox's viewer. No recent files, "Open in Nivra" or "Site access" rows
 - [ ] Toggling off and reloading gives Firefox's viewer; toggling on with a web PDF tab open moves it into Nivra
 - [ ] A local PDF stays in Firefox's viewer, the popup says "Choose a PDF", which opens a small window; there Enter, a click anywhere or a drop picks the file, the PDF opens in a tab of the original window and the small window closes (also try it from a private window)
