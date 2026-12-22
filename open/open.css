@@ -1,21 +1,68 @@
+/* Nivra "choose a PDF" window. Same ink and paper colours as popup/popup.css. */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root { color-scheme: dark; }
-html, body { height: 100%; }
+
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap;
+  src: url('../viewer/fonts/inter/files/inter-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-display: swap;
+  src: url('../viewer/fonts/inter/files/inter-latin-500-normal.woff2') format('woff2'); }
+
+:root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --bg: #161614;
+  --text: #ece7db;
+  --text-2: #aba698;
+  --muted: #8f8a7e;
+  --paper: #dfd7c4;
+  --ink: #15150c;
+  --red: #bd3d20;
+  color-scheme: dark;
+}
+
 body {
-  background: radial-gradient(120% 80% at 50% -10%, #16161e 0%, #07070a 60%);
-  color: #f5f5f5;
-  font: 14px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  display: grid;
-  place-items: center;
-  padding: 20px;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14px/20px 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
-.card { width: min(440px, 100%); text-align: center; }
-h1 { font-size: 20px; margin-bottom: 18px; }
+
 .drop {
-  display: flex; flex-direction: column; gap: 4px; align-items: center;
-  padding: 44px 20px; border: 1.5px dashed rgba(255, 255, 255, 0.3); border-radius: 16px;
-  cursor: pointer; background: rgba(255, 255, 255, 0.04);
+  display: flex; align-items: center; justify-content: center; gap: 40px;
+  min-height: 100vh; padding: 24px 32px;
+  cursor: pointer;
 }
-.drop:hover, .drop:focus-visible, .drop.is-over { border-color: #fff; background: rgba(255, 255, 255, 0.09); outline: none; }
-.drop span { color: rgba(255, 255, 255, 0.66); font-size: 13px; }
-.hint { margin-top: 16px; color: rgba(255, 255, 255, 0.66); font-size: 12.5px; }
+.drop:focus-visible { outline: 2px solid var(--paper); outline-offset: -4px; }
+
+.copy { display: block; width: 216px; }
+.copy strong { display: block; font-size: 24px; line-height: 28px; font-weight: 500; }
+.how, .hint { display: block; }
+.how { margin-top: 8px; color: var(--text-2); }
+.hint { margin-top: 24px; font-size: 12px; line-height: 16px; color: var(--muted); }
+kbd {
+  padding: 1px 6px; border-radius: 2px;
+  font: 500 12px/16px 'Inter', system-ui, sans-serif;
+  color: var(--text); background: #2b2b27;
+  box-shadow: inset 0 0 0 1px rgba(236, 231, 219, 0.14);
+}
+
+/* ─── The half-dark page ───────────────────────────────────────────────────── */
+.page { position: relative; flex-shrink: 0; width: 144px; height: 192px; }
+.page svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Pointing at the page, or holding a file over the window, turns all of it dark. */
+.page-dark { clip-path: inset(0 0 0 50%); transition: clip-path 0.4s var(--ease); }
+.page:hover .page-dark, .drop.is-over .page-dark { clip-path: inset(0 0 0 0); }
+
+.page path { fill: none; stroke-width: 3; }
+.page .title { stroke-width: 6; }
+.page-light .sheet { fill: var(--paper); }
+.page-light .title { stroke: var(--ink); }
+.page-light .lines { stroke: #8b8471; }
+.page-dark .sheet { fill: #26261f; }
+.page-dark .title { stroke: var(--paper); }
+.page-dark .lines { stroke: #8f8a7a; }
+.sky { fill: #c3b594; }
+.sun { fill: var(--red); }
+.page .hill { fill: #4d4a35; stroke: none; }
+
+/* Narrow window: the page moves below the text. */
+@media (max-width: 440px) { .drop { flex-direction: column; gap: 24px; } }
+
+@media (prefers-reduced-motion: reduce) { .page-dark { transition: none; } }

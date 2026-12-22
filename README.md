@@ -21,9 +21,10 @@ After installing, turn on **Allow access to file URLs** for Nivra on your browse
 
 **Firefox:** allow Nivra's site access when the popup asks (or in `about:addons` → Nivra → Permissions) so PDF links open in Nivra. Firefox does not let add-ons open files from your computer, so local PDFs (`file://`) stay in Firefox's own viewer; to read one in Nivra, click the box in the Nivra popup (it opens a tab where you choose or drop the file; Firefox closes the popup itself when a file dialog opens) or drop it on the popup.
 
-**Highlights (v1.7.5)**
+**Highlights (v1.8.0)**
 
-- New in 1.7.5: resume where you left off, Sepia and Custom colours, sharp vector download and print, a day/night schedule, **D** to flip to Original and **?** for every shortcut, recent files in the popup, read aloud with your browser's own voices, and a full-screen presentation mode
+- New in 1.8.0: a redesigned viewer, popup and site in ink and paper with the selection sliding from one choice to the next, print that fills the whole sheet in every browser, both pages marked in two-page view, and a small file window and simpler popup in Firefox
+- New in 1.7.5: resume where you left off, Sepia and Custom colours, sharp vector download and print, a day/night schedule, **D** to flip to Original and **?** for every shortcut, recent files in the popup (not in Firefox), read aloud with your browser's own voices, and a full-screen presentation mode
 - Automatic PDF redirection on Microsoft Edge, Chrome and Opera, for web `.pdf` links and local `file://` PDFs, with a fallback for when Edge's or Opera's own viewer wins the race
 - A Firefox build that redirects web `.pdf` links (local files stay in Firefox's viewer; drop them on the popup instead)
 - A setup window right after install that stays red until "Allow access to file URLs" (Firefox: site access) is on, a red "!" badge on the toolbar icon while it is off, and a red banner in the popup, and browser-aware wording (Edge, Chrome, Opera or Firefox); on Firefox it asks for site access instead
@@ -289,7 +290,7 @@ Developer flags (never shown in production UI):
 - `localStorage['nivra.smartDark.preserveImages'] = 'false'` — disables image
   preservation (images invert with the page).
 
-Print and "Download transformed PDF" use the current mode, brightness and contrast, rendered on your device. Switch to **Original** first for an ink-friendly printout. In Chrome, Edge and Opera, print hands the same vector copy as the download to the browser's own PDF viewer (a hidden frame), so printed text is sharp. Firefox, a browser whose PDF viewer is turned off, and encrypted files print page images instead, at 300 dpi (200 dpi above 50 pages, 150 dpi above 200).
+Print and "Download transformed PDF" use the current mode, brightness and contrast, rendered on your device. Switch to **Original** first for an ink-friendly printout. In Chrome, Edge and Opera, print hands the same vector copy as the download to the browser's own PDF viewer (a hidden frame), so printed text is sharp. When the PDF's pages are not the shape of the paper, the page background is carried on to the paper's edges (A4 or Letter, by region). Firefox, a browser whose PDF viewer is turned off, and encrypted files print page images instead, at 300 dpi (200 dpi above 50 pages, 150 dpi above 200).
 
 The download keeps the PDF's own text and vector graphics: every page's original content is wrapped in a Form XObject and recoloured with PDF blend modes (`transformations/vector-plan.js` holds the maths, `transformations/vector-export.js` rewrites the file with pdf-lib). Text stays sharp at any zoom and stays selectable; links and bookmarks are kept. Highlights, underlines, ink, shapes, stamps and note icons are painted into the page so they are recoloured with it, as on screen; the annotations themselves stay (with their comments and popups) but get an empty appearance so the reader does not draw them a second time. Links and form fields are left as they are. Encrypted or damaged files fall back to 300 dpi page images.
 
@@ -321,7 +322,7 @@ Please open an issue before changing Smart Dark — it needs a design discussion
 
 ## Status
 
-v1.7.5 — PDF viewer, all display modes, Smart Dark, profiles, per-site looks, outline, local-file picker, print and transformed download, Edge and Opera PDF fallback, Firefox build, install/uninstall pages. Every browser ships the same version number. Published on the [Microsoft Edge Add-ons store](https://microsoftedge.microsoft.com/addons/detail/kecobckfpgekkaempmadljlmfplkbalp); the [Firefox Add-ons (AMO) listing](https://addons.mozilla.org/en-US/firefox/addon/nivra-dark-mode-pdf-viewer/) is live; Opera v1.7.0 is submitted and awaiting moderation; other browsers coming soon (see `STORE_LISTING.md`; privacy policy in `PRIVACY.md`).
+v1.8.0 — PDF viewer, all display modes, Smart Dark, profiles, per-site looks, outline, local-file picker, print and transformed download, Edge and Opera PDF fallback, Firefox build, install/uninstall pages. Every browser ships the same version number. Published on the [Microsoft Edge Add-ons store](https://microsoftedge.microsoft.com/addons/detail/kecobckfpgekkaempmadljlmfplkbalp); the [Firefox Add-ons (AMO) listing](https://addons.mozilla.org/en-US/firefox/addon/nivra-dark-mode-pdf-viewer/) is live; Opera v1.7.0 is submitted and awaiting moderation; other browsers coming soon (see `STORE_LISTING.md`; privacy policy in `PRIVACY.md`).
 
 ## License
 

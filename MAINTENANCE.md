@@ -38,7 +38,7 @@ Load `dist/` unpacked (`npm run package` first), then check:
 - [ ] All five modes, the profiles, brightness / contrast; settings restored after reload
 - [ ] "Remember for this site" (web) and "for local files"
 - [ ] Outline tab (on a PDF with bookmarks and one without), search, zoom, fit, two-page view, rotate (button + R)
-- [ ] Print, download transformed copy, document properties
+- [ ] Print (also a Letter PDF on A4 paper: no white strips), download transformed copy, document properties
 - [ ] Bottom bar collapse / expand; Appearance button label animation and mode swap
 - [ ] Fresh install opens the welcome page; removing the extension opens the goodbye page (both load from GitHub Pages); the goodbye feedback form sends
 - [ ] Updating from the previous version (load the old build, then the new one, or use the store update) opens `update.html` with the new and old version and the new release highlighted
@@ -56,9 +56,9 @@ Load `dist/` unpacked (`npm run package` first), then check:
 
 **Firefox** (`npm run package:firefox`, then `npx web-ext run --source-dir dist-firefox`):
 - [ ] `npx web-ext lint --source-dir dist-firefox`: 0 errors (4 known PDF.js warnings)
-- [ ] Popup asks for site access; after "Allow site access" a web PDF opens in Nivra
+- [ ] Popup asks for site access; after "Allow site access" a web PDF opens in Nivra, and the red box then says local PDFs open in Firefox's viewer. No recent files, "Open in Nivra" or "Site access" rows
 - [ ] Toggling off and reloading gives Firefox's viewer; toggling on with a web PDF tab open moves it into Nivra
-- [ ] A local PDF stays in Firefox's viewer, the popup shows the drop-zone hint, and dropping it on the popup opens it in Nivra
+- [ ] A local PDF stays in Firefox's viewer, the popup says "Choose a PDF", which opens a small window; there Enter, a click anywhere or a drop picks the file, the PDF opens in a tab of the original window and the small window closes (also try it from a private window)
 - [ ] Welcome page shows the Firefox steps; uninstalling opens the goodbye page with the Firefox store line
 
 ### 4. Housekeeping
@@ -66,7 +66,7 @@ Load `dist/` unpacked (`npm run package` first), then check:
 - Confirm `https://bhyreshbs.github.io/Nivra/privacy.html` loads and shows the current contact address
 - Send a test mail to `support@bhyresh.me` and confirm it arrives
 - Keep `package.json`, `manifest.json` and `manifest.firefox.json` versions identical (and the `v…` label in `popup/popup.html`); `npm run package:firefox` refuses mismatched manifests
-- Confirm `welcome.html`, `update.html`, `privacy.html` and `goodbye.html` load under `https://bhyreshbs.github.io/Nivra/` (`SITE_URL` in `background/sw.js`); the first three share one navbar (Welcome / What's new / Privacy), kept identical by `tests/site-nav.test.mjs`
+- Confirm `welcome.html`, `update.html`, `privacy.html`, `donate.html` and `goodbye.html` load under `https://bhyreshbs.github.io/Nivra/` (`SITE_URL` in `background/sw.js`); all but the goodbye page share one navbar (Welcome / What's new / Privacy / Donate), kept identical by `tests/site-nav.test.mjs`
 - Send a test note through the goodbye page's feedback form and confirm it arrives (Web3Forms; the access key is `FEEDBACK_KEY` in `docs/goodbye.html`, and the free plan has monthly limits)
 - Check the latest release is the first entry on `docs/update.html` and in `CHANGELOG.md`
 - Live Edge listing: https://microsoftedge.microsoft.com/addons/detail/kecobckfpgekkaempmadljlmfplkbalp
@@ -91,12 +91,11 @@ Notes:
 
 ## Roadmap ideas
 
-**Next (after 1.7.5)**
+**Next (after 1.8.0)**
 - Light annotations: highlights and notes kept in a separate layer, so the original file is never changed
 - Chrome Web Store and Brave releases (the largest audience not reached yet)
 - Phase 7 adapters, starting with EPUB or Google Docs, toward "a visual layer for any document"
 - Firefox local files: a better flow for opening `file://` PDFs
-- A donate page (on the site, `docs/`)
 
 **Later**
 - Smart Dark tuning from real-world PDFs that misbehave (charts with labels, partly dark pages, scans)
@@ -114,6 +113,9 @@ Notes:
 | Firefox manifest and background script | `manifest.firefox.json`, `background/sw.firefox.js` (Chromium: `manifest.json`, `background/sw.js`) |
 | What's-new page and changelog (opened after every update) | `docs/update.html`, `CHANGELOG.md` |
 | Goodbye-page feedback form (Web3Forms account, key in the page, privacy policy mentions it) | `docs/goodbye.html`, `PRIVACY.md` |
+| Donate page (Razorpay Payment Button; its public ID is `BUTTON_ID` in the page, its amount field must be labelled "Amount", its redirect URL is `donate.html?thanks=1`; no key secret anywhere) | `docs/donate.html` (tests: `tests/donate-page.test.mjs`), "Donations" in `PRIVACY.md` and `docs/privacy.html` |
+| Pages Razorpay asks for (the name on them must match the Razorpay account: bhyreshbs; the refund rule is on `refunds.html`, `terms.html` and `donate.html`) | `docs/about.html`, `contact.html`, `pricing.html`, `terms.html`, `refunds.html` (tests: `tests/site-nav.test.mjs`) |
+| Site look (viewer tokens, Inter in `docs/fonts/`, travelling selection) | `docs/nivra.css`, `docs/glide.js` (the travelling tile), `docs/nav.js` (menu), `docs/toc.js` (contents beside What's new and Privacy; one link per `data-toc`) |
 | Release zips | `nivra-chromium-<version>.zip` (Edge, Chrome), `nivra-opera-<version>.zip`, `nivra-firefox-<version>.zip` + `nivra-source-<version>.zip`; all built by `npm run package:all` |
 | Chromium package baseline | `tests/baseline.json` (`node tests/baseline-check.js --update` after an intended release) |
 | Privacy policy (source and published page) | `PRIVACY.md`, `docs/privacy.html` (GitHub Pages from `/docs`) |

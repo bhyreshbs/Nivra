@@ -4,33 +4,43 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#050507">
+<meta name="theme-color" content="#1a1a18">
 <title>Nivra — Privacy Policy</title>
+<link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">
+<link rel="icon" type="image/png" sizes="128x128" href="icon-128.png">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="nivra.css">
 </head>
 <body>
-<div class="backdrop" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
-
 <nav class="nav">
   <a class="brand" href="welcome.html">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd1ff"/><stop offset="1" stop-color="#8b7bff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M20.5 7.5a9 9 0 1 0 4 12.8A7.5 7.5 0 0 1 20.5 7.5z" fill="#07070a"/></svg>
+    <svg viewBox="0 0 512 512" aria-hidden="true"><defs><clipPath id="nl"><path d="M0 0h256v512H0z"/></clipPath><clipPath id="nr"><path d="M256 0h256v512H256z"/></clipPath><path id="nn" d="M108 398 113 126l15-10 48 3 164 175V124l12-10 53 4-4 274-7 7-48-3-172-178-2 174-10 9z"/></defs><rect x="8" y="8" width="496" height="496" rx="64" fill="#efe6d2"/><path d="M256 8h184a64 64 0 0 1 64 64v368a64 64 0 0 1-64 64H256z" fill="#17140f"/><rect x="8" y="8" width="496" height="496" rx="64" fill="none" stroke="#efe6d2" stroke-width="16"/><use href="#nn" clip-path="url(#nl)" fill="#17140f"/><use href="#nn" clip-path="url(#nr)" fill="#efe6d2"/><circle cx="256" cy="78" r="34" fill="#d9482b"/></svg>
     <span>Nivra</span>
   </a>
   <div class="nav-links">
     <a href="welcome.html">Welcome</a>
     <a href="update.html">What's new</a>
     <a href="privacy.html" aria-current="page">Privacy</a>
+    <a href="donate.html">Donate</a>
   </div>
 </nav>
+<script src="glide.js"></script>
+<script src="nav.js"></script>
 
 <main class="wrap">
-  <header class="hero">
-    <span class="eyebrow rise"><i></i> On-device · No tracking</span>
-    <h1 class="rise d1">Privacy Policy</h1>
-    <p class="lead rise d2">Nivra is a PDF viewer extension for Microsoft Edge, Opera, Firefox and other Chromium browsers. It is built to work entirely on your device.</p>
-    <p class="meta rise d3">Last updated: 17 December 2026</p>
+  <header class="hero hero-wide">
+    <h1>Privacy policy</h1>
+    <div>
+      <p class="lead">Nivra is a PDF viewer extension for Microsoft Edge, Opera, Firefox and other Chromium browsers. It is built to work entirely on your device.</p>
+      <p class="meta">Last updated: 22 December 2026</p>
+    </div>
   </header>
 
+  <div class="with-toc">
+  <nav class="toc" id="toc" aria-label="On this page"></nav>
+  <div class="blocks">
+  <section class="panel block wide" id="what-nivra-does-with-your-documents" data-toc="Your documents">
   <h2>What Nivra does with your documents</h2>
   <ul class="ticks">
     <li>PDFs are opened, rendered and recolored <strong>locally in your browser</strong>. They are never uploaded to Nivra or to any server run by the developer.</li>
@@ -39,27 +49,34 @@
     <li>Downloaded or printed "transformed" copies are generated on your device.</li>
     <li>Read aloud uses your browser's built-in speech. Nivra lists only voices installed on your device, so the text is spoken without leaving it. If you choose "More voices (online)" and confirm, the browser's online voices (for example Google or Microsoft voices) are offered too; with one of those, the text being read is sent to that browser maker's speech service. You can switch back to device voices at any time.</li>
   </ul>
-
+  </section>
+  <section class="panel block wide" id="what-nivra-stores" data-toc="What it stores">
   <h2>What Nivra stores</h2>
-  <p class="section-sub">Nivra saves a few settings in your browser (<code>chrome.storage.local</code>, <code>browser.storage.local</code> in Firefox): whether Nivra is turned on, your display mode, brightness, contrast, custom page and text colours, zoom, sidebar and toolbar state, and, if you tick "Remember for this site", the appearance chosen for that website's hostname. To reopen a PDF where you left off, it also keeps the page and position you last read in each of your 300 most recent PDFs, keyed by the PDF's internal fingerprint (an ID stored inside the file), never its name, address or contents. For the "Recent" list in the popup it keeps your last 10 opened PDFs: the file name, the web or file address it was opened from (none for files you choose or drop in the popup), that fingerprint, and when you opened it. Nothing is added to this list from private or incognito windows, and you can remove entries or clear the list in the popup. If you turn on the schedule, it also stores the times and looks you chose. It also keeps your reading speed and chosen voice. This data stays on your device. It is not synced or transmitted. Removing the extension deletes it.</p>
-
+  <p class="section-sub cols">Nivra saves a few settings in your browser (<code>chrome.storage.local</code>, <code>browser.storage.local</code> in Firefox): whether Nivra is turned on, your display mode, brightness, contrast, custom page and text colours, zoom, sidebar and toolbar state, and, if you tick "Remember for this site", the appearance chosen for that website's hostname. To reopen a PDF where you left off, it also keeps the page and position you last read in each of your 300 most recent PDFs, keyed by the PDF's internal fingerprint (an ID stored inside the file), never its name, address or contents. For the "Recent" list in the popup (not in Firefox) it keeps your last 10 opened PDFs: the file name, the web or file address it was opened from (none for files you choose or drop in the popup), that fingerprint, and when you opened it. Nothing is added to this list from private or incognito windows, and you can remove entries or clear the list in the popup. If you turn on the schedule, it also stores the times and looks you chose. It also keeps your reading speed and chosen voice. This data stays on your device. It is not synced or transmitted. Removing the extension deletes it.</p>
+  </section>
+  <section class="panel block" id="what-nivra-does-not-do" data-toc="What it never does">
   <h2>What Nivra does not do</h2>
   <ul class="ticks no">
     <li>No accounts, analytics, telemetry, advertising or tracking.</li>
-    <li>No data is sold, shared or sent to third parties, except feedback you choose to send (see below).</li>
+    <li>No data is sold, shared or sent to third parties, except feedback or a donation you choose to send (see below).</li>
     <li>No remote code is loaded; everything Nivra runs ships inside the extension package.</li>
   </ul>
-
+  </section>
+  <section class="panel block" id="install-and-uninstall-pages" data-toc="Welcome and goodbye">
   <h2>Install and uninstall pages</h2>
   <p class="section-sub">After you install Nivra, it opens a welcome page; after you update it, it opens a "what's new" page; when you remove it, your browser opens a goodbye page. All three are static pages on this site. The address carries only the Nivra version (and, for the update page, the version you updated from) and your browser family (Edge, Chrome, Opera or Firefox). Nothing about you or your documents is sent, and the pages have no analytics. The site host (GitHub Pages) may keep ordinary server logs.</p>
-
-  <h2>Feedback you choose to send</h2>
-  <p class="section-sub">The goodbye page has an optional feedback form. If you press <strong>Send feedback</strong>, the reason you pick, your note, and your email address if you add one are sent to us through the Web3Forms service (web3forms.com), which delivers them to our inbox. The message also includes the Nivra version and your browser family. Nothing is sent unless you press the button, and Nivra itself never sends feedback.</p>
-
+  </section>
+  <section class="panel block" id="update-check" data-toc="Update check">
   <h2>Update check</h2>
   <p class="section-sub">When you open the Nivra popup, it may fetch one small static file, <code>version.json</code> on this site, to see whether a newer version is published. The request carries no version number, identifier or document information, and the answer is remembered for 6 hours. The site host (GitHub Pages) may keep ordinary server logs.</p>
-
+  </section>
+  <section class="panel block" id="feedback-you-choose-to-send" data-toc="Feedback">
+  <h2>Feedback you choose to send</h2>
+  <p class="section-sub">The goodbye page has an optional feedback form. If you press <strong>Send feedback</strong>, the reason you pick, your note, and your email address if you add one are sent to us through the Web3Forms service (web3forms.com), which delivers them to our inbox. The message also includes the Nivra version and your browser family. Nothing is sent unless you press the button, and Nivra itself never sends feedback.</p>
+  </section>
+  <section class="panel block wide" id="permissions" data-toc="Permissions">
   <h2>Permissions</h2>
+  <div class="pair"><div>
   <p class="section-sub"><strong>Microsoft Edge, Opera, Chrome and other Chromium browsers</strong></p>
   <div class="table-wrap">
     <table>
@@ -70,6 +87,7 @@
       <tr><td><code>activeTab</code></td><td>Let the toolbar popup see whether the current tab is a PDF so it can offer "Open in Nivra".</td></tr>
     </table>
   </div>
+  </div><div>
   <p class="section-sub"><strong>Firefox</strong></p>
   <div class="table-wrap">
     <table>
@@ -77,22 +95,35 @@
       <tr><td><code>webRequest</code> / <code>webRequestBlocking</code></td><td>Redirect navigations to PDF files into Nivra's viewer while Nivra is switched on. No other requests are changed.</td></tr>
       <tr><td>Host access to <code>*.pdf</code> web URLs</td><td>Detect PDF addresses and read the PDF to display it. Firefox asks you to allow this; Since 1.7.2 this also covers <code>dropbox.com</code> and <code>dropboxusercontent.com</code>, so PDFs shared from Dropbox can be read. Nivra does not request access to other pages or to files on your computer.</td></tr>
       <tr><td><code>storage</code></td><td>Save the settings listed above.</td></tr>
-      <tr><td><code>activeTab</code></td><td>Let the toolbar popup see whether the current tab is a PDF so it can offer "Open in Nivra".</td></tr>
+      <tr><td><code>activeTab</code></td><td>Let the toolbar popup see whether the current tab is a PDF, so switching Nivra on or off moves that PDF into or out of Nivra.</td></tr>
     </table>
   </div>
+  </div></div>
   <p class="section-sub">Firefox does not let add-ons open files from your computer, so local PDFs stay in Firefox's own viewer unless you drop one on the Nivra popup.</p>
-
+  </section>
+  <section class="panel block" id="donations" data-toc="Donations">
+  <h2>Donations</h2>
+  <p class="section-sub">The donate page on this site is optional, and Nivra works the same whether you use it or not. Once you choose an amount there, the page loads the payment button of Razorpay (razorpay.com), the company that handles the payment; until then nothing is loaded from Razorpay. What you enter in the payment window, such as your email address, phone number and card, bank or UPI details, goes to Razorpay and is handled under <a href="https://razorpay.com/privacy/">Razorpay's privacy policy</a>. In our Razorpay account we see the donation: its amount, its status and the contact details you entered, but not your full card number or any password. The extension itself contains no payment code and never sends anything to Razorpay.</p>
+  </section>
+  <section class="panel block" id="contact" data-toc="Contact">
   <h2>Contact</h2>
   <p class="section-sub">Questions about this policy: <code id="addr">support@bhyresh.me</code>
     <a class="mini" href="mailto:support@bhyresh.me">open in mail app</a><button type="button" class="mini" id="copy">copy address</button></p>
+  </section>
+  </div>
+  </div>
 
-  <footer>Nivra · Built by <a href="https://bhyresh.me">Bhyresh</a></footer>
+  <footer>
+    <span>Nivra · Run by bhyreshbs · Built by <a href="https://bhyresh.me">Bhyresh</a></span>
+    <span class="foot-links"><a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="pricing.html">Pricing</a> <a href="terms.html">Terms</a> <a href="refunds.html">Refunds</a> <a href="privacy.html">Privacy</a></span>
+  </footer>
 </main>
+<script src="toc.js"></script>
 
 <script>
   document.getElementById('copy').addEventListener('click', function (e) {
     var btn = e.currentTarget, text = document.getElementById('addr').textContent;
-    var done = function () { btn.textContent = 'copied!'; setTimeout(function () { btn.textContent = 'copy address'; }, 1800); };
+    var done = function () { btn.textContent = 'copied'; setTimeout(function () { btn.textContent = 'copy address'; }, 1800); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done);
     else { var r = document.createRange(); r.selectNodeContents(document.getElementById('addr')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
   });

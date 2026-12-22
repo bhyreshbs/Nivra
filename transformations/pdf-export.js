@@ -31,6 +31,7 @@ import { paperTransfer, recolourCanvas } from './paper.js';
 import { getExportDecision } from './smart-dark/index.js';
 import { buildSmartDarkFilter } from './smart-dark/fallback.js';
 import { exportVectorPdf } from './vector-export.js';
+import { edgeColour } from './print-paper.js';
 
 const MAX_SCALE   = 2.5;    // 72 pt × 2.5 = 180 dpi
 const MAX_SIDE_PX = 3200;   // keeps huge pages (posters, maps) within canvas limits
@@ -64,13 +65,14 @@ export async function exportTransformedPdf(pdfDoc, { onProgress } = {}) {
  * rewritten (encrypted or damaged). In Original mode this is the file itself.
  *
  * @param {PDFDocumentProxy} pdfDoc
- * @param {{onProgress?: (done:number,total:number)=>void}} [opts]
+ * @param {{onProgress?: (done:number,total:number)=>void, sheet?: number[]}} [opts]
+ *        sheet — paper to print on; leave out to keep the file's own page sizes
  * @returns {Promise<Blob>} application/pdf
  */
-export function exportVectorCopy(pdfDoc, { onProgress } = {}) {
+export function exportVectorCopy(pdfDoc, { onProgress, sheet } = {}) {
   const mode = getCurrentMode();
   const { brightness, contrast } = getAdjustments();
-  return exportVectorPdf(pdfDoc, { mode, brightness, contrast, paper: getPaperColors(mode), onProgress });
+  return exportVectorPdf(pdfDoc, { mode, brightness, contrast, paper: getPaperColors(mode), onProgress, sheet });
 }
 
 /**
@@ -86,8 +88,8 @@ export function exportVectorCopy(pdfDoc, { onProgress } = {}) {
  * @param {number}   [opts.maxSidePx]   — longest-side cap, in pixels
  * @param {number}   [opts.quality]     — JPEG quality 0..1
  * @param {(done:number,total:number)=>void} [opts.onProgress]
- * @returns {Promise<Array<{blob:Blob, px:number[], pt:number[]}>>}
- *          px = bitmap size, pt = page size in PDF points
+ * @returns {Promise<Array<{blob:Blob, px:number[], pt:number[], edge:number[]}>>}
+ *          px = bitmap size, pt = page size in PDF points, edge = background along the edges (0..1)
  */
 export async function renderPagesForOutput(pdfDoc, {
   mode       = getCurrentMode(),
@@ -121,9 +123,10 @@ export async function renderPagesForOutput(pdfDoc, {
     out.height = src.height;
     await _paint(out.getContext('2d', { alpha: false }), src, page, viewport, mode, brightness, contrast);
 
+    const edge = edgeColour(out);
     const blob = await new Promise(res => out.toBlob(res, 'image/jpeg', quality));
     if (!blob) throw new Error(`Could not encode page ${n}`);
-    pages.push({ blob, px: [out.width, out.height], pt: [base.width, base.height] });
+    pages.push({ blob, px: [out.width, out.height], pt: [base.width, base.height], edge });
 
     // Release the big bitmaps before the next page.
     src.width = src.height = out.width = out.height = 0;

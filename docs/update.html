@@ -4,73 +4,94 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#050507">
+<meta name="theme-color" content="#1a1a18">
 <title>Nivra was updated</title>
+<link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">
+<link rel="icon" type="image/png" sizes="128x128" href="icon-128.png">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="nivra.css">
 </head>
 <body>
-<div class="backdrop" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
-
 <nav class="nav">
   <a class="brand" href="welcome.html">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd1ff"/><stop offset="1" stop-color="#8b7bff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M20.5 7.5a9 9 0 1 0 4 12.8A7.5 7.5 0 0 1 20.5 7.5z" fill="#07070a"/></svg>
+    <svg viewBox="0 0 512 512" aria-hidden="true"><defs><clipPath id="nl"><path d="M0 0h256v512H0z"/></clipPath><clipPath id="nr"><path d="M256 0h256v512H256z"/></clipPath><path id="nn" d="M108 398 113 126l15-10 48 3 164 175V124l12-10 53 4-4 274-7 7-48-3-172-178-2 174-10 9z"/></defs><rect x="8" y="8" width="496" height="496" rx="64" fill="#efe6d2"/><path d="M256 8h184a64 64 0 0 1 64 64v368a64 64 0 0 1-64 64H256z" fill="#17140f"/><rect x="8" y="8" width="496" height="496" rx="64" fill="none" stroke="#efe6d2" stroke-width="16"/><use href="#nn" clip-path="url(#nl)" fill="#17140f"/><use href="#nn" clip-path="url(#nr)" fill="#efe6d2"/><circle cx="256" cy="78" r="34" fill="#d9482b"/></svg>
     <span>Nivra</span>
   </a>
   <div class="nav-links">
     <a href="welcome.html">Welcome</a>
     <a href="update.html" aria-current="page">What's new</a>
     <a href="privacy.html">Privacy</a>
+    <a href="donate.html">Donate</a>
   </div>
 </nav>
+<script src="glide.js"></script>
+<script src="nav.js"></script>
 
 <main class="wrap">
-  <header class="hero">
-    <span class="eyebrow rise"><i></i> Updated</span>
-    <h1 class="rise d1">Nivra <span id="ver">1.7.5</span> is here</h1>
-    <p class="lead rise d2" id="lead">Here is what changed in this update. Your settings were kept.</p>
+  <header class="hero hero-wide">
+    <h1>Nivra <span id="ver">1.8.0</span></h1>
+    <div>
+      <p class="lead" id="lead">Here is what changed in this update. Your settings were kept.</p>
+    </div>
   </header>
 
   <div class="callout" id="local-note"><b>Local PDFs</b><span>PDFs saved on your computer only open in Nivra after you switch on <strong>Allow access to file URLs</strong> for Nivra on <code id="ext-url">your browser's extensions page</code><button type="button" class="mini" id="copy-url">copy</button>. Nivra's toolbar icon shows a red <strong>!</strong> until it is on. Paste that address into the address bar; browsers block links to it.</span></div>
-  <div class="callout" id="ff-note" hidden><b>Firefox</b><span>Click the Nivra icon and choose <strong>Allow site access</strong> if you have not yet, so PDF links open in Nivra. PDFs saved on your computer stay in Firefox's viewer; drop one on the Nivra popup to read it in Nivra.</span></div>
+  <div class="callout" id="ff-note" hidden><b>Firefox</b><span>Click the Nivra icon and choose <strong>Allow site access</strong> if you have not yet, so PDF links open in Nivra. PDFs saved on your computer stay in Firefox's viewer; to read one in Nivra, click the Nivra icon, then the box for opening a PDF, and choose the file.</span></div>
 
-  <h2>What's new</h2>
-  <p class="section-sub">Newest first. The release you just got is highlighted.</p>
+  <div class="with-toc">
+  <nav class="toc" id="toc" aria-label="Releases"></nav>
+  <div>
+  <h2>Releases</h2>
+  <p class="section-sub">Newest first. The one you just got has a red outline.</p>
 
   <!-- Add each new release at the top of this list (and to CHANGELOG.md). data-v must match the version. -->
   <div class="releases" id="releases">
-    <section class="card release" data-v="1.7.5">
-      <h3>1.7.5 <span class="meta">· latest</span></h3>
+    <section class="card release" data-v="1.8.0" id="v1.8.0" data-toc="1.8.0">
+      <h3>1.8.0 <span class="meta">Latest</span></h3>
+      <ul class="ticks">
+        <li><strong>A new look.</strong> The viewer, popup and this site are redrawn in ink and paper, with sharper buttons and a new logo that goes from light to dark, like your pages do.</li>
+        <li><strong>Selections that move.</strong> Tabs, display modes, profiles and page markers slide to what you choose instead of jumping.</li>
+        <li><strong>Printing without white strips.</strong> Dark and tinted pages now fill the whole sheet, on a printer and when saving as PDF.</li>
+        <li><strong>Two-page view.</strong> The sidebar marks both pages you are looking at, and moving between pages is smoother.</li>
+        <li><strong>Firefox: choose a PDF in a small window.</strong> It opens over your page and closes by itself, instead of taking up a tab.</li>
+        <li><strong>Firefox: a simpler popup.</strong> Recent files are gone there, and any saved list is deleted. Web PDFs open in Nivra on their own once you allow site access.</li>
+        <li><strong>Donate.</strong> Nivra stays free. A Donate button in the popup leads to a page for anyone who wants to support it.</li>
+      </ul>
+    </section>
+    <section class="card release" data-v="1.7.5" id="v1.7.5" data-toc="1.7.5">
+      <h3>1.7.5</h3>
       <ul class="ticks">
         <li><strong>Pick up where you left off.</strong> Open a PDF again and Nivra returns to the page you were reading.</li>
         <li><strong>Sepia and Custom colours.</strong> Two new looks: warm paper, or your own page and text colours (with presets like Warm night, Amber and Slate). Photos keep their real colours.</li>
         <li><strong>Sharp downloads and printing.</strong> "Download in this look" and Print now keep the real text and drawings, so text stays crisp, selectable and searchable instead of looking blurry.</li>
         <li><strong>Day and night schedule.</strong> In the Appearance panel, switch to Night in the evening and back in the morning, or follow your system's dark mode.</li>
-        <li><strong>Read aloud.</strong> Press <strong>A</strong> or the speaker button: your browser's own voices read the page sentence by sentence, with the words marked as they are spoken. Speech stays on your device.</li>
-        <li><strong>Presentation mode.</strong> Press <strong>F</strong> for full screen, one page at a time, turned with the arrow keys, a tap or a swipe.</li>
+        <li><strong>Read aloud.</strong> Press <kbd>A</kbd> or the speaker button: your browser's own voices read the page sentence by sentence, with the words marked as they are spoken. Speech stays on your device.</li>
+        <li><strong>Presentation mode.</strong> Press <kbd>F</kbd> for full screen, one page at a time, turned with the arrow keys, a tap or a swipe.</li>
         <li><strong>Recent files.</strong> The popup lists the last PDFs you opened (kept only on your device). Choosing one that is already open switches to its tab.</li>
-        <li><strong>Shortcuts.</strong> <strong>D</strong> flips between Original and your look, <strong>?</strong> lists every shortcut, and the toolbar buttons now show their name and key when you point at them.</li>
+        <li><strong>Shortcuts.</strong> <kbd>D</kbd> flips between Original and your look, <kbd>?</kbd> lists every shortcut, and the toolbar buttons now show their name and key when you point at them.</li>
       </ul>
     </section>
-    <section class="card release" data-v="1.7.4">
+    <section class="card release" data-v="1.7.4" id="v1.7.4" data-toc="1.7.4">
       <h3>1.7.4</h3>
       <ul class="ticks">
         <li><strong>Update notice.</strong> The Nivra popup now tells you when a newer version is available, with a button to update now (Edge, Chrome, Opera), the store link and step-by-step instructions if your browser has not updated yet.</li>
       </ul>
     </section>
-    <section class="card release" data-v="1.7.3">
+    <section class="card release" data-v="1.7.3" id="v1.7.3" data-toc="1.7.3">
       <h3>1.7.3</h3>
       <ul class="ticks">
         <li><strong>Firefox: choosing a PDF from your computer works.</strong> Clicking the box in the popup now opens a page in a tab where you choose or drop the file, because Firefox closed the popup before the file arrived.</li>
       </ul>
     </section>
-    <section class="card release" data-v="1.7.2">
+    <section class="card release" data-v="1.7.2" id="v1.7.2" data-toc="1.7.2">
       <h3>1.7.2</h3>
       <ul class="ticks">
         <li><strong>Dropbox links.</strong> PDFs shared from Dropbox now open in Nivra instead of failing to load.</li>
         <li>Firefox: Nivra now also asks for access to Dropbox so those files can be read.</li>
       </ul>
     </section>
-    <section class="card release" data-v="1.7.1">
+    <section class="card release" data-v="1.7.1" id="v1.7.1" data-toc="1.7.1">
       <h3>1.7.1</h3>
       <ul class="ticks">
         <li><strong>Local files made easy.</strong> Right after install a setup window shows whether local PDFs are switched on, red until they are, and turns green by itself once you do it.</li>
@@ -80,7 +101,7 @@
         <li>The goodbye page has a working feedback form.</li>
       </ul>
     </section>
-    <section class="card release" data-v="1.7.0">
+    <section class="card release" data-v="1.7.0" id="v1.7.0" data-toc="1.7.0">
       <h3>1.7.0</h3>
       <ul class="ticks">
         <li><strong>Opera and Firefox.</strong> Nivra now works in Opera and in Firefox (web PDF links; Firefox keeps local files in its own viewer).</li>
@@ -88,7 +109,7 @@
         <li>Opera and Edge get a fallback for when the browser's own PDF viewer opens first.</li>
       </ul>
     </section>
-    <section class="card release" data-v="1.6.1">
+    <section class="card release" data-v="1.6.1" id="v1.6.1" data-toc="1.6.1">
       <h3>1.6.1</h3>
       <ul class="ticks">
         <li>Edge PDF fallback, a file-access banner in the popup, and the welcome and goodbye pages.</li>
@@ -96,11 +117,22 @@
     </section>
   </div>
 
-  <h2>Help</h2>
-  <p class="section-sub">Something not working after the update? Write to <a href="mailto:support@bhyresh.me">support@bhyresh.me</a>. Read the <a href="privacy.html">privacy policy</a>. Nivra never sends anything about you when it updates; this page only receives the version numbers in its address.</p>
+  </div>
+  </div>
 
-  <footer>Nivra · Built by <a href="https://bhyresh.me">Bhyresh</a></footer>
+  <section class="part">
+    <div><h2>Help</h2></div>
+    <div class="part-body">
+  <p class="section-sub">Something not working after the update? Write to <a href="mailto:support@bhyresh.me">support@bhyresh.me</a>. Read the <a href="privacy.html">privacy policy</a>. Nivra never sends anything about you when it updates; this page only receives the version numbers in its address.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Nivra · Run by bhyreshbs · Built by <a href="https://bhyresh.me">Bhyresh</a></span>
+    <span class="foot-links"><a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="pricing.html">Pricing</a> <a href="terms.html">Terms</a> <a href="refunds.html">Refunds</a> <a href="privacy.html">Privacy</a></span>
+  </footer>
 </main>
+<script src="toc.js"></script>
 
 <script>
   (function () {
@@ -122,7 +154,7 @@
 
     // Highlight the release just installed; older ones stay listed for users coming from far back.
     Array.prototype.forEach.call(releases, function (el) {
-      if (v && el.getAttribute('data-v') === v) el.style.borderColor = 'rgba(139,123,255,.6)';
+      if (v && el.getAttribute('data-v') === v) el.style.borderColor = '#d9482b';
     });
 
     // Browser-specific note. ?b= wins; the user agent is the fallback.
@@ -139,7 +171,7 @@
       var btn = e.currentTarget;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(function () {
-          btn.textContent = 'copied!';
+          btn.textContent = 'copied';
           setTimeout(function () { btn.textContent = 'copy'; }, 1800);
         });
       }

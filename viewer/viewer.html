@@ -20,17 +20,13 @@
          ================================================ -->
     <main id="viewerWrapper" class="sidebar-open">
         <button id="sidebar-toggle" type="button" aria-label="Toggle thumbnails sidebar" aria-expanded="true" title="Thumbnails and outline (Ctrl+B)">
-            <svg class="sb-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3.5" y="4.5" width="17" height="15" rx="4"></rect>
-                <rect class="sb-pane" x="3.5" y="4.5" width="7" height="15" rx="3.2" fill="currentColor" stroke="none"></rect>
-                <path class="sb-chevron" d="M15.4 9.4 12.6 12l2.8 2.6"></path>
-            </svg>
+            <svg class="sb-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1.5 2.5h13v11h-13z"/><path class="sb-pane" d="M2 3h4v10H2z" fill="currentColor" stroke="none"/><path class="sb-chevron" d="M11.5 5.5 9 8l2.5 2.5"/></svg>
         </button>
 
         <aside id="thumbnail-sidebar" aria-label="PDF page navigation sidebar">
             <div id="thumbnail-sidebar-inner">
                 <div id="thumbnail-sidebar-header">
-                    <span id="nivra-wordmark" role="img" aria-label="Nivra"><span aria-hidden="true">N</span><span aria-hidden="true">I</span><span aria-hidden="true">V</span><span aria-hidden="true">R</span><span aria-hidden="true">A</span></span>
+                    <span id="nivra-wordmark"><img src="../assets/icon48.png" alt="" width="24" height="24">Nivra</span>
                 </div>
 
                 <div id="sidebar-tabs" role="tablist" aria-label="Sidebar view">
@@ -49,10 +45,7 @@
                 <div id="sidebar-controls">
                     <button id="btn-two-page-view" type="button" aria-pressed="false">
                         <span class="sidebar-toggle-label-group">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <rect x="4" y="6" width="7" height="12"></rect>
-                                <rect x="13" y="6" width="7" height="12"></rect>
-                            </svg>
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1.5 3.5h5v9h-5zM9.5 3.5h5v9h-5z"/></svg>
                             <span>Two page view</span>
                         </span>
                         <span class="sidebar-toggle-switch" aria-hidden="true">
@@ -76,33 +69,33 @@
     <div id="side-toolbar-shell" aria-label="Document actions">
         <div id="side-toolbar">
             <button id="btn-download" class="toolbar-btn flex items-center justify-center text-ui-textMuted transition-colors" title="Download in this look" aria-label="Download in this look">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M7.5 1v9.5M3.5 6.5l4 4 4-4M2 14.5h11"/></svg>
             </button>
             <button id="btn-print" class="toolbar-btn flex items-center justify-center text-ui-textMuted transition-colors" title="Print (Ctrl+P)" aria-label="Print">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4.5 5V1.5h7V5M4 11.5H1.5v-6h13v6H12M4.5 9.5h7v5h-7z"/></svg>
             </button>
-            <button id="btn-search"class="toolbar-btn flex items-center justify-center text-ui-textMuted transition-colors" title="Search (Ctrl+F)" aria-label="Search">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <button id="btn-search" class="toolbar-btn flex items-center justify-center text-ui-textMuted transition-colors" title="Search (Ctrl+F)" aria-label="Search">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5"/><path d="m10 10 5 5"/></svg>
             </button>
             <button id="btn-read-aloud" class="toolbar-btn flex items-center justify-center text-ui-textMuted transition-colors" title="Read aloud (A)" aria-label="Read aloud" aria-pressed="false">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M7.5 2.5v11L4 10.5H1.5v-5H4z"/><path d="M10 5.2a4 4 0 0 1 0 5.6M12.2 3a7 7 0 0 1 0 10"/></svg>
             </button>
             <button id="btn-present" class="toolbar-btn flex items-center justify-center text-ui-textMuted transition-colors" title="Present full screen (F)" aria-label="Present full screen" aria-pressed="false">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="m10.5 7.8 3.6 2.2-3.6 2.2z"/><path d="M12 16v4"/><path d="M8 20h8"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1.5 2.5h13v8h-13zM4 13.5h8M6.5 11v2M9.5 11v2"/><path d="M6.5 4v5l4-2.5z" fill="currentColor" stroke="none"/></svg>
             </button>
             <button id="btn-shortcuts" class="toolbar-btn flex items-center justify-center text-ui-textMuted transition-colors" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01"/><path d="M10 10h.01"/><path d="M14 10h.01"/><path d="M18 10h.01"/><path d="M8 14h8"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1.5 3.5h13v9h-13zM4 6.5h1M7 6.5h2M11 6.5h1M4 9.5h8"/></svg>
             </button>
             <button id="btn-properties" class="toolbar-btn flex items-center justify-center text-ui-textMuted transition-colors" title="Document properties" aria-label="Document properties">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M6 8.5h4M6 11.5h4"/></svg>
             </button>
         </div>
 
         <div id="search-overlay" class="popover popover-panel absolute z-40">
             <div class="flex items-center gap-2 px-3 py-2.5">
-                <svg class="text-ui-textMuted shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <svg class="text-ui-textMuted shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5"/><path d="m10 10 5 5"/></svg>
                 <input type="text" id="find-input"
-                    placeholder="Find in document..."
+                    placeholder="Find in document"
                     class="flex-1 bg-transparent text-sm outline-none text-ui-text placeholder:text-ui-textMuted min-w-0"
                     autocomplete="off" spellcheck="false">
                 <span id="find-results-count" class="text-xs font-mono text-ui-textMuted whitespace-nowrap shrink-0 tabular-nums">0 / 0</span>
@@ -110,17 +103,17 @@
                 <button id="btn-find-prev"
                     class="icon-action w-7 h-7 rounded-md flex items-center justify-center text-ui-textMuted hover:text-ui-text transition-colors shrink-0"
                     title="Previous match (Shift+Enter)">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3.5 9.5l4-4 4 4"/></svg>
                 </button>
                 <button id="btn-find-next"
                     class="icon-action w-7 h-7 rounded-md flex items-center justify-center text-ui-textMuted hover:text-ui-text transition-colors shrink-0"
                     title="Next match (Enter)">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3.5 5.5l4 4 4-4"/></svg>
                 </button>
                 <button id="btn-close-search"
                     class="icon-action w-7 h-7 rounded-md flex items-center justify-center text-ui-textMuted hover:text-ui-text transition-colors shrink-0 ml-0.5"
                     title="Close search">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>
                 </button>
             </div>
         </div>
@@ -129,10 +122,7 @@
     <div id="properties-modal" hidden>
         <div id="properties-dialog" role="dialog" aria-modal="true" aria-labelledby="properties-title">
             <div class="px-6 py-5 border-b border-ui-border flex items-center justify-between">
-                <div>
-                    <h2 id="properties-title" class="text-lg font-semibold text-ui-text">Document Properties</h2>
-                    <p class="text-sm text-ui-textMuted mt-1">Actual metadata from the loaded PDF.</p>
-                </div>
+                <h2 id="properties-title">Document properties</h2>
             </div>
             <div class="px-6 py-3">
                 <div class="properties-row">
@@ -196,7 +186,7 @@
             <div class="shortcuts-head">
                 <h2 id="shortcuts-title">Keyboard shortcuts</h2>
                 <button id="btn-close-shortcuts" type="button" class="icon-action w-7 h-7 rounded-lg flex items-center justify-center text-ui-textMuted" aria-label="Close">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>
                 </button>
             </div>
             <div id="shortcuts-list"></div>
@@ -208,53 +198,45 @@
          ================================================ -->
     <div id="bottom-toolbar" class="absolute bottom-5 right-5 z-30 flex items-center gap-2 px-3 py-2 rounded-2xl">
         <button id="btn-toolbar-collapse" type="button" class="icon-action w-8 h-8 rounded-lg flex items-center justify-center text-ui-textMuted transition-colors shrink-0" title="Collapse toolbar" aria-label="Collapse toolbar" aria-expanded="true">
-            <svg id="collapse-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg id="collapse-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5.5 3.5l4 4-4 4"/></svg>
         </button>
 
         <!-- Appearance button -->
         <div class="relative">
             <button id="btn-appearance" title="Appearance" class="flex items-center gap-2 px-3 h-8 rounded-xl border border-ui-border bg-ui-borderLight text-ui-text hover:bg-ui-surfaceHover transition-colors font-medium text-sm">
-                <svg class="appearance-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/></svg>
+                <svg class="appearance-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6"/><path d="M7.5 1.5a6 6 0 0 0 0 12z" fill="currentColor" stroke="none"/></svg>
                 <span id="appearance-label" aria-hidden="true"></span>
             </button>
 
             <!-- =============================================
-                 APPEARANCE POPOVER — Premium Redesign
+                 APPEARANCE POPOVER
                  ============================================= -->
             <div id="appearance-popover" class="popover absolute bottom-12 left-0 mb-3 w-[340px] rounded-2xl z-50 overflow-hidden">
 
                 <!-- Header -->
-                <div class="px-5 py-4 flex items-center justify-between nv-popover-header">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-7 h-7 rounded-lg flex items-center justify-center nv-chip">
-                            <svg class="text-nivra-accent" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                        </div>
-                        <div>
-                            <div class="text-sm font-semibold text-ui-text">Visual Profile</div>
-                            <div class="text-xs text-ui-textMuted">PDF display mode &amp; adjustments</div>
-                        </div>
-                    </div>
-                    <button id="btn-close-appearance" class="icon-action w-7 h-7 rounded-lg flex items-center justify-center text-ui-textMuted transition-colors">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <div class="px-4 py-3 flex items-center justify-between nv-popover-header">
+                    <div class="text-sm font-medium text-ui-text">Appearance</div>
+                    <button id="btn-close-appearance" aria-label="Close" class="icon-action w-7 h-7 rounded-lg flex items-center justify-center text-ui-textMuted transition-colors">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>
                     </button>
                 </div>
 
                 <!-- Profiles -->
                 <div class="px-4 pt-4">
-                    <div class="text-[10px] font-semibold tracking-widest text-ui-textSubtle uppercase mb-3 px-0.5">Profile</div>
+                    <div class="nv-label mb-3">Profile</div>
                     <div id="profile-row" class="flex flex-wrap gap-1.5">
-                        <button type="button" class="profile-chip px-2.5 py-1 rounded-lg border border-ui-border text-xs font-medium text-ui-text" data-profile="reading">Reading</button>
-                        <button type="button" class="profile-chip px-2.5 py-1 rounded-lg border border-ui-border text-xs font-medium text-ui-text" data-profile="night">Night</button>
-                        <button type="button" class="profile-chip px-2.5 py-1 rounded-lg border border-ui-border text-xs font-medium text-ui-text" data-profile="study">Study</button>
-                        <button type="button" class="profile-chip px-2.5 py-1 rounded-lg border border-ui-border text-xs font-medium text-ui-text" data-profile="focus">Focus</button>
-                        <button type="button" class="profile-chip px-2.5 py-1 rounded-lg border border-ui-border text-xs font-medium text-ui-text" data-profile="original">Original</button>
+                        <button type="button" class="profile-chip px-2.5 py-1 rounded-lg border border-ui-border text-xs font-medium text-ui-text" data-profile="reading"><span>Reading</span></button>
+                        <button type="button" class="profile-chip px-2.5 py-1 rounded-lg border border-ui-border text-xs font-medium text-ui-text" data-profile="night"><span>Night</span></button>
+                        <button type="button" class="profile-chip px-2.5 py-1 rounded-lg border border-ui-border text-xs font-medium text-ui-text" data-profile="study"><span>Study</span></button>
+                        <button type="button" class="profile-chip px-2.5 py-1 rounded-lg border border-ui-border text-xs font-medium text-ui-text" data-profile="focus"><span>Focus</span></button>
+                        <button type="button" class="profile-chip px-2.5 py-1 rounded-lg border border-ui-border text-xs font-medium text-ui-text" data-profile="original"><span>Original</span></button>
                     </div>
                 </div>
 
                 <!-- Schedule (wired in viewer.js; profile options are added from PROFILES) -->
                 <div id="schedule-section" class="px-4 pt-4">
-                    <div class="flex items-center justify-between gap-2 px-0.5">
-                        <label for="schedule-mode" class="text-[10px] font-semibold tracking-widest text-ui-textSubtle uppercase">Schedule</label>
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="schedule-mode" class="nv-label">Schedule</label>
                         <select id="schedule-mode" class="nv-select">
                             <option value="off">Off</option>
                             <option value="time">By time of day</option>
@@ -278,94 +260,78 @@
 
                 <!-- Mode selector -->
                 <div class="p-4">
-                    <div class="text-[10px] font-semibold tracking-widest text-ui-textSubtle uppercase mb-3 px-0.5">Display Mode</div>
+                    <div class="nv-label mb-3">Display mode</div>
 
                     <div class="grid grid-cols-2 gap-2" id="mode-grid">
 
                         <!-- Smart Dark -->
-                        <button class="mode-card active rounded-xl p-3 border border-ui-border transition-all text-left group" data-mode="smart-dark">
-                            <div class="flex items-center gap-2 mb-2.5">
-                                <div class="mode-icon w-7 h-7 rounded-lg flex items-center justify-center">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-                                </div>
-                            </div>
-                            <div class="mode-name text-sm font-semibold text-ui-text">Smart Dark</div>
-                            <div class="text-[10px] text-ui-textMuted leading-tight mt-0.5">Dark bg, bright text</div>
+                        <button class="mode-card active" data-mode="smart-dark">
+                            <svg class="mode-page" viewBox="0 0 24 32" aria-hidden="true"><rect class="sheet" x=".5" y=".5" width="23" height="31" rx="2.5"/><rect class="pic" x="5" y="5" width="14" height="9"/><path class="lines" d="M5 18.5h14M5 22.5h14M5 26.5h8"/></svg>
+                            <span>
+                                <span class="mode-name">Smart Dark</span>
+                                <span class="mode-note">Dark page, photos kept</span>
+                            </span>
                         </button>
 
                         <!-- Original -->
-                        <button class="mode-card rounded-xl p-3 border border-ui-border transition-all text-left group" data-mode="original">
-                            <div class="flex items-center gap-2 mb-2.5">
-                                <div class="mode-icon w-7 h-7 rounded-lg flex items-center justify-center">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                                </div>
-                            </div>
-                            <div class="mode-name text-sm font-semibold text-ui-text">Original</div>
-                            <div class="text-[10px] text-ui-textMuted leading-tight mt-0.5">Default rendering</div>
+                        <button class="mode-card" data-mode="original">
+                            <svg class="mode-page" viewBox="0 0 24 32" aria-hidden="true"><rect class="sheet" x=".5" y=".5" width="23" height="31" rx="2.5"/><rect class="pic" x="5" y="5" width="14" height="9"/><path class="lines" d="M5 18.5h14M5 22.5h14M5 26.5h8"/></svg>
+                            <span>
+                                <span class="mode-name">Original</span>
+                                <span class="mode-note">As the PDF was made</span>
+                            </span>
                         </button>
 
                         <!-- True Invert -->
-                        <button class="mode-card rounded-xl p-3 border border-ui-border transition-all text-left group" data-mode="true-invert">
-                            <div class="flex items-center gap-2 mb-2.5">
-                                <div class="mode-icon w-7 h-7 rounded-lg flex items-center justify-center">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></svg>
-                                </div>
-                            </div>
-                            <div class="mode-name text-sm font-semibold text-ui-text">True Invert</div>
-                            <div class="text-[10px] text-ui-textMuted leading-tight mt-0.5">Full color flip</div>
+                        <button class="mode-card" data-mode="true-invert">
+                            <svg class="mode-page" viewBox="0 0 24 32" aria-hidden="true"><rect class="sheet" x=".5" y=".5" width="23" height="31" rx="2.5"/><rect class="pic" x="5" y="5" width="14" height="9"/><path class="lines" d="M5 18.5h14M5 22.5h14M5 26.5h8"/></svg>
+                            <span>
+                                <span class="mode-name">True Invert</span>
+                                <span class="mode-note">Every colour flipped</span>
+                            </span>
                         </button>
 
                         <!-- Grayscale -->
-                        <button class="mode-card rounded-xl p-3 border border-ui-border transition-all text-left group" data-mode="grayscale">
-                            <div class="flex items-center gap-2 mb-2.5">
-                                <div class="mode-icon w-7 h-7 rounded-lg flex items-center justify-center">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20V2z"/></svg>
-                                </div>
-                            </div>
-                            <div class="mode-name text-sm font-semibold text-ui-text">Grayscale</div>
-                            <div class="text-[10px] text-ui-textMuted leading-tight mt-0.5">Remove all color</div>
+                        <button class="mode-card" data-mode="grayscale">
+                            <svg class="mode-page" viewBox="0 0 24 32" aria-hidden="true"><rect class="sheet" x=".5" y=".5" width="23" height="31" rx="2.5"/><rect class="pic" x="5" y="5" width="14" height="9"/><path class="lines" d="M5 18.5h14M5 22.5h14M5 26.5h8"/></svg>
+                            <span>
+                                <span class="mode-name">Grayscale</span>
+                                <span class="mode-note">No colour</span>
+                            </span>
                         </button>
 
                         <!-- Sepia -->
-                        <button class="mode-card rounded-xl p-3 border border-ui-border transition-all text-left group" data-mode="sepia">
-                            <div class="flex items-center gap-2 mb-2.5">
-                                <div class="mode-icon w-7 h-7 rounded-lg flex items-center justify-center">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
-                                </div>
-                            </div>
-                            <div class="mode-name text-sm font-semibold text-ui-text">Sepia</div>
-                            <div class="text-[10px] text-ui-textMuted leading-tight mt-0.5">Warm paper, soft ink</div>
+                        <button class="mode-card" data-mode="sepia">
+                            <svg class="mode-page" viewBox="0 0 24 32" aria-hidden="true"><rect class="sheet" x=".5" y=".5" width="23" height="31" rx="2.5"/><rect class="pic" x="5" y="5" width="14" height="9"/><path class="lines" d="M5 18.5h14M5 22.5h14M5 26.5h8"/></svg>
+                            <span>
+                                <span class="mode-name">Sepia</span>
+                                <span class="mode-note">Warm paper, soft ink</span>
+                            </span>
                         </button>
 
                         <!-- Custom colours -->
-                        <button class="mode-card rounded-xl p-3 border border-ui-border transition-all text-left group" data-mode="custom">
-                            <div class="flex items-center gap-2 mb-2.5">
-                                <div class="mode-icon w-7 h-7 rounded-lg flex items-center justify-center">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.96 6.01 17.46 2 12 2z"/></svg>
-                                </div>
-                            </div>
-                            <div class="mode-name text-sm font-semibold text-ui-text">Custom</div>
-                            <div class="text-[10px] text-ui-textMuted leading-tight mt-0.5">Your own colours</div>
+                        <button class="mode-card" data-mode="custom">
+                            <svg class="mode-page" viewBox="0 0 24 32" aria-hidden="true"><rect class="sheet" x=".5" y=".5" width="23" height="31" rx="2.5"/><rect class="pic" x="5" y="5" width="14" height="9"/><path class="lines" d="M5 18.5h14M5 22.5h14M5 26.5h8"/></svg>
+                            <span>
+                                <span class="mode-name">Custom</span>
+                                <span class="mode-note">Your own colours</span>
+                            </span>
                         </button>
 
                         <!-- High Contrast (full width) -->
-                        <button class="mode-card col-span-2 rounded-xl p-3 border border-ui-border transition-all text-left group" data-mode="high-contrast">
-                            <div class="flex items-center gap-3">
-                                <div class="mode-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M12 2v20"/></svg>
-                                </div>
-                                <div class="text-left">
-                                    <div class="mode-name text-sm font-semibold text-ui-text">High Contrast</div>
-                                    <div class="text-[10px] text-ui-textMuted">Maximum legibility</div>
-                                </div>
-                            </div>
+                        <button class="mode-card col-span-2" data-mode="high-contrast">
+                            <svg class="mode-page" viewBox="0 0 24 32" aria-hidden="true"><rect class="sheet" x=".5" y=".5" width="23" height="31" rx="2.5"/><rect class="pic" x="5" y="5" width="14" height="9"/><path class="lines" d="M5 18.5h14M5 22.5h14M5 26.5h8"/></svg>
+                            <span>
+                                <span class="mode-name">High Contrast</span>
+                                <span class="mode-note">Stronger black and white</span>
+                            </span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Custom colours (shown while Custom is selected; swatches are built by visual-engine.js) -->
                 <div id="custom-colors" class="px-4 pb-4" hidden>
-                    <div class="text-[10px] font-semibold tracking-widest text-ui-textSubtle uppercase mb-2.5 px-0.5">Your colours</div>
+                    <div class="nv-label mb-2.5">Your colours</div>
                     <div id="color-presets" class="flex gap-1.5 mb-3" role="group" aria-label="Colour presets"></div>
                     <div class="flex items-center gap-2">
                         <label class="color-field flex-1 flex items-center gap-2 rounded-lg border border-ui-border px-2 py-1.5 text-xs text-ui-textMuted cursor-pointer">
@@ -373,7 +339,7 @@
                             <span>Background</span>
                         </label>
                         <button type="button" id="btn-swap-colors" class="icon-action w-7 h-7 rounded-lg flex items-center justify-center shrink-0" title="Swap background and text" aria-label="Swap background and text colours">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 3 4 4-4 4"/><path d="M3 7h18"/><path d="m7 21-4-4 4-4"/><path d="M21 17H3"/></svg>
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="m10.5 1.5 3 3-3 3M2 4.5h11.5M5.5 8.5l-3 3 3 3M2.5 11.5H14"/></svg>
                         </button>
                         <label class="color-field flex-1 flex items-center gap-2 rounded-lg border border-ui-border px-2 py-1.5 text-xs text-ui-textMuted cursor-pointer">
                             <input type="color" id="custom-text-input" value="#e8d5b0" aria-label="Text colour">
@@ -384,7 +350,7 @@
 
                 <!-- Adjustments -->
                 <div class="px-4 pb-4 nv-popover-section">
-                    <div class="text-[10px] font-semibold tracking-widest text-ui-textSubtle uppercase mb-3 pt-4 px-0.5">Adjustments</div>
+                    <div class="nv-label mb-3 pt-4">Adjustments</div>
 
                     <div class="space-y-4">
                         <div>
@@ -406,8 +372,8 @@
 
                 <!-- Footer -->
                 <div class="px-4 py-3 flex justify-between items-center nv-popover-footer">
-                    <button id="btn-reset-appearance" class="text-xs font-medium text-ui-textMuted hover:text-ui-text transition-colors">↺ Reset</button>
-                    <label id="site-pref-label" class="flex items-center gap-1.5 text-[10px] text-ui-textMuted cursor-pointer" title="Use this appearance for every PDF from this website">
+                    <button id="btn-reset-appearance" class="text-xs font-medium text-ui-textMuted hover:text-ui-text transition-colors">Reset</button>
+                    <label id="site-pref-label" class="flex items-center gap-1.5 text-xs text-ui-textMuted cursor-pointer" title="Use this appearance for every PDF from this website">
                         <input type="checkbox" id="site-pref-toggle" disabled>
                         <span id="site-pref-text">Remember for this site</span>
                     </label>
@@ -415,24 +381,24 @@
             </div>
         </div>
 
-        <div class="h-5 w-px bg-ui-border mx-0.5 opacity-50"></div>
+        <div class="h-5 w-px bg-ui-border mx-0.5"></div>
 
         <div class="flex items-center gap-1">
             <button id="btn-zoom-out" class="icon-action w-8 h-7 rounded-lg flex items-center justify-center text-ui-textMuted transition-colors" title="Zoom out (Ctrl+−)" aria-label="Zoom out">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 7.5h11"/></svg>
             </button>
             <button id="btn-zoom-in" class="icon-action w-8 h-7 rounded-lg flex items-center justify-center text-ui-textMuted transition-colors" title="Zoom in (Ctrl++)" aria-label="Zoom in">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M7.5 2v11M2 7.5h11"/></svg>
             </button>
         </div>
 
         <div id="view-size-control">
             <button id="btn-view-size" type="button" title="Page size" aria-haspopup="true" aria-expanded="false">
                 <span id="view-size-label">Fit</span>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3.5 5.5l4 4 4-4"/></svg>
             </button>
             <div id="view-size-popover" class="popover absolute z-50">
-                <div class="py-1">
+                <div id="view-size-list">
                     <button type="button" class="view-size-option" data-scale-value="0.5">50%</button>
                     <button type="button" class="view-size-option" data-scale-value="0.75">75%</button>
                     <button type="button" class="view-size-option" data-scale-value="1">100%</button>
@@ -446,26 +412,26 @@
             </div>
         </div>
 
-        <div class="h-5 w-px bg-ui-border mx-0.5 opacity-50"></div>
+        <div class="h-5 w-px bg-ui-border mx-0.5"></div>
 
         <!-- Page Navigation -->
         <div class="flex items-center gap-0.5">
             <button id="btn-page-prev" class="icon-action w-7 h-7 rounded-lg flex items-center justify-center text-ui-textMuted transition-colors" title="Previous page (↑)" aria-label="Previous page">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3.5 9.5l4-4 4 4"/></svg>
             </button>
             <div class="flex items-center text-sm font-medium text-ui-text mx-1">
                 <input type="number" id="page-number-input" value="1" min="1" class="w-7 text-center bg-transparent border-b border-ui-border focus:border-nivra-accent focus:outline-none transition-colors text-ui-text text-sm nv-scheme-dark">
                 <span class="text-ui-textMuted ml-1 text-xs">/ <span id="page-count-display">--</span></span>
             </div>
             <button id="btn-page-next" class="icon-action w-7 h-7 rounded-lg flex items-center justify-center text-ui-textMuted transition-colors" title="Next page (↓)" aria-label="Next page">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3.5 5.5l4 4 4-4"/></svg>
             </button>
         </div>
 
-        <div class="h-5 w-px bg-ui-border mx-0.5 opacity-50"></div>
+        <div class="h-5 w-px bg-ui-border mx-0.5"></div>
 
         <button id="btn-rotate" class="icon-action w-8 h-7 rounded-lg flex items-center justify-center text-ui-textMuted transition-colors" title="Rotate clockwise (R)" aria-label="Rotate clockwise">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M13.5 7.5a6 6 0 1 1-2-4.47L13.5 5M13.5 1v4h-4"/></svg>
         </button>
     </div><!-- end bottom toolbar -->
 
@@ -474,12 +440,12 @@
          ================================================ -->
     <div id="error-log" class="absolute inset-0 z-50 flex-col items-center justify-center hidden">
         <div class="text-red-400 mb-5">
-            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         </div>
-        <h2 class="text-lg font-semibold text-ui-text mb-2">Could not render PDF</h2>
+        <h2 class="text-lg font-medium text-ui-text mb-2">Could not open this PDF</h2>
         <p id="error-message" class="text-ui-textMuted mb-6 max-w-md text-center text-sm leading-relaxed"></p>
         <button id="btn-error-retry" type="button" class="px-5 py-2 rounded-lg text-sm font-medium transition-colors text-white hover:opacity-90">
-            Try Again
+            Try again
         </button>
     </div>
 

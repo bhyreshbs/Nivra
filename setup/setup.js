@@ -93,7 +93,7 @@
     if (granted) {
       render('done', {
         title: 'You’re all set',
-        lead: 'PDF links on the web will open in Nivra. PDFs saved on your computer stay in Firefox’s viewer; drop one on the Nivra popup to read it in Nivra.',
+        lead: 'PDF links on the web will open in Nivra. PDFs saved on your computer stay in Firefox’s viewer; to read one in Nivra, click the Nivra icon and then “Choose a PDF”.',
       });
       return;
     }

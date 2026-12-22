@@ -4,6 +4,18 @@ Every browser (Edge, Chrome, Opera, Firefox) ships the same version number. Each
 listed, in user-facing wording, on `docs/update.html`, which Nivra opens after every update.
 Add the new entry to both files when you bump the version.
 
+## 1.8.0
+
+- New look in the viewer, popup, setup window, Firefox file window and site: solid ink surfaces, bone paper for what is selected, outlined 4px tiles, icons on a 16px grid. The logo is redrawn light on the left, dark on the right.
+- Travelling selection (`viewer/glider.js`): one shape per group (sidebar tabs, profiles, display modes, colours, page sizes, thumbnails) slides to the selected item. The popup switch and the site's menu, contents list, display modes and amounts do the same (`docs/glide.js`).
+- Two-page view: the sidebar marks every page in view, and the page number holds still during a page change.
+- Print: the background covers the whole sheet. The vector copy (Edge, Chrome, Opera) is laid out on the local paper size (`transformations/print-paper.js`: Letter or A4 by region) in the page's own edge colour. Firefox gets absolute page sizes and a repeated backdrop, because its `vh` leaves out the default margins in print and it paints the document background white unless "Print backgrounds" is on.
+- Firefox: the popup's "Choose a PDF" opens a small window (`open/open.html`) instead of a tab; the PDF opens in the original window.
+- Firefox: the popup no longer has recent files, "Open in Nivra" or "Site access" rows. Recent files are not recorded there, and `nivraRecent` is deleted on update. Site access is asked for in the red banner; once granted, the PDF in the current tab moves into Nivra.
+- Popup: green Donate button, linking to the new donate page (`docs/donate.html`, Razorpay Payment Button).
+- Site: full-width layout, tab icon, contents beside What's new and Privacy, and new About, Contact, Pricing, Terms and Refunds pages. The goodbye page links to Firefox Add-ons.
+- Privacy policy covers donations and the Firefox changes.
+
 ## 1.7.5
 
 - Resume where you left off: the viewer saves the page and spot you were reading in each PDF (keyed by the PDF fingerprint, last 300 documents, `nivraPositions` in local storage) and returns there the next time that PDF is opened, with a short "Resumed on page N" notice. A link that names a page (`#page=N`) still wins.

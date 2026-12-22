@@ -41,6 +41,7 @@ import {
   applyState    as veApplyState,
 } from '../transformations/visual-engine.js';
 import { exportTransformedPdf, exportVectorCopy, renderPagesForOutput } from '../transformations/pdf-export.js';
+import { localPaper } from '../transformations/print-paper.js';
 import { isFirefox } from '../shared/browser.js';
 import { renderShortcutList, isMac } from '../shared/shortcuts.js';
 import {
@@ -59,6 +60,7 @@ import {
 } from './reading-tools.js';
 import { initPresentation, togglePresentation, isPresenting } from './presentation.js';
 import { initTooltips } from './tooltips.js';
+import { addGlider, createGlider, moveGlider } from './glider.js';
 
 // ─── PDF.js worker ────────────────────────────────────────────────────────────
 pdfjsLib.GlobalWorkerOptions.workerSrc = '../pdfjs/build/pdf.worker.mjs';
@@ -136,6 +138,10 @@ let _thumbnailObserver = null;
 let _sidebarOpen = true;
 let _twoPageView = false;
 let _activeThumbnailPage = 0;
+let _thumbMarker = null;     // the frame around the current thumbnail
+let _thumbResize = null;
+let _navTarget = 0;          // page being scrolled to; 0 when the reader is in charge
+let _navTimer = 0;
 const _thumbnailButtons = new Map();
 const _thumbnailRenderPromises = new Map();
 const THUMBNAIL_CSS_WIDTH = 148;
@@ -510,8 +516,9 @@ function _toggleShortcuts(show) {
 }
 
 // ─── Recent files (popup) ──────────────────────────────────────────────────────
-/** Add this PDF to the popup's recent files, except in private / incognito windows. */
+/** Add this PDF to the popup's recent files, except in private / incognito windows. Firefox has no such list. */
 async function _rememberRecent() {
+  if (isFirefox()) return;
   try {
     const url = _localFile ? '' : currentFileUrl;
     if (!_localFile && !/^(https?|file):/i.test(url || '')) return;   // blob: cannot be reopened
@@ -674,6 +681,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   initReadingTools(toolsContext);
   initPresentation(toolsContext);
   initTooltips({ isMac: isMac() });
+  // After setupVisualEngine: it fills the colour presets.
+  addGlider(document.getElementById('sidebar-tabs'), '.is-active');
+  addGlider(document.getElementById('profile-row'), '.active');
+  addGlider(document.getElementById('mode-grid'), '.active', { frame: true });
+  addGlider(document.getElementById('color-presets'), '.active', { frame: true, gap: 3 });
+  addGlider(document.getElementById('view-size-list'), '.is-active');
   _updateReadingButtons();
 
   // 6. Wire PDF.js events
@@ -706,7 +719,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!isPresenting()) savePrefs({ scale: String(presetValue || scale) });
   });
 
+  // The reader taking over ends a page jump at once.
+  const pages = document.getElementById('viewerContainer');
+  pages?.addEventListener('scrollend', () => {
+    if (!_navTarget) return;
+    clearTimeout(_navTimer);
+    _navTimer = setTimeout(_endNav, 80);             // PDF.js settles on the page a frame later
+  });
+  for (const type of ['wheel', 'pointerdown', 'touchstart']) pages?.addEventListener(type, _endNav, { passive: true });
+
   eventBus.on('pagechanging', ({ pageNumber }) => {
+    // While a jump scrolls, PDF.js reports the pages passing by (2, then 1 again, then 2).
+    if (_navTarget && pageNumber !== _navTarget) return;
     const inp = document.getElementById('page-number-input');
     if (inp) inp.value = pageNumber;
     _setActiveThumbnail(pageNumber);
@@ -715,6 +739,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   eventBus.on('spreadmodechanged', ({ mode }) => {
     _twoPageView = mode !== pdfjsViewer.SpreadMode.NONE;
     _updateTwoPageViewButton();
+    _showActiveThumbnail(false, true);
   });
 
   eventBus.on('pagerendered', evt => {
@@ -838,10 +863,10 @@ function _setupUI() {
 
   // ── Page nav ──────────────────────────────────────────────────────────────
   document.getElementById('btn-page-prev')?.addEventListener('click', () => {
-    pdfViewer?.previousPage?.();
+    _stepPage(-1);
   });
   document.getElementById('btn-page-next')?.addEventListener('click', () => {
-    pdfViewer?.nextPage?.();
+    _stepPage(1);
   });
   document.getElementById('page-number-input')?.addEventListener('change', e => {
     const p = parseInt(e.target.value, 10);
@@ -1083,6 +1108,14 @@ function _buildThumbnailSidebar() {
   _thumbnailButtons.clear();
   _thumbnailRenderPromises.clear();
   list.textContent = '';
+  _activeThumbnailPage = 0;
+  _thumbMarker = createGlider(true);
+  _thumbMarker.id = 'thumb-marker';
+  list.append(_thumbMarker);
+  // Thumbnails change height as they load: keep the frame on its page.
+  _thumbResize?.disconnect();
+  _thumbResize = new ResizeObserver(() => _placeThumbMarker(false));
+  _thumbResize.observe(list);
 
   for (let pageNumber = 1; pageNumber <= pdfDoc.numPages; pageNumber += 1) {
     const item = document.createElement('div');
@@ -1171,6 +1204,7 @@ async function _renderThumbnail(pageNumber, canvasWrap, itemEl) {
       stack.className = 'thumb-stack';
       stack.append(canvas);
       canvasWrap.replaceChildren(stack);
+      if (_shownPages().includes(pageNumber)) _placeThumbMarker(false);
 
       const ctx = canvas.getContext('2d', { alpha: false });
       await page.render({
@@ -1204,28 +1238,114 @@ async function _renderThumbnail(pageNumber, canvasWrap, itemEl) {
 
 function _setActiveThumbnail(pageNumber, ensureVisible = true) {
   if (!pageNumber || _activeThumbnailPage === pageNumber && ensureVisible === false) return;
+  const step = Math.abs(pageNumber - _activeThumbnailPage);
   _activeThumbnailPage = pageNumber;
+  // Glide to a nearby page; a page far away in the list is simply there.
+  _showActiveThumbnail(step <= 3, ensureVisible);
+}
 
+/** The pages on screen together: the current one, or both of its spread (1-2, 3-4, …). */
+function _shownPages() {
+  const page = _activeThumbnailPage;
+  if (!_twoPageView) return [page];
+  const left = page - (page - 1) % 2;
+  return [left, left + 1].filter(n => _thumbnailButtons.has(n));   // an odd last page is alone
+}
+
+/** Mark the shown page or pages in the sidebar and scroll them into view. */
+function _showActiveThumbnail(glide, ensureVisible) {
+  const shown = _shownPages();
   for (const [num, button] of _thumbnailButtons.entries()) {
-    button.classList.toggle('is-active', num === pageNumber);
+    button.classList.toggle('is-active', shown.includes(num));
   }
 
-  const active = _thumbnailButtons.get(pageNumber);
-  if (active && ensureVisible && _sidebarOpen) {
-    active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }
+  const first = _thumbnailButtons.get(shown[0]);
+  const last = _thumbnailButtons.get(shown.at(-1));
+  if (!first || !last) return;
+  const box = document.getElementById('thumbnail-scroll');
+  const b = box.getBoundingClientRect();
+  const top = first.getBoundingClientRect().top;
+  const bottom = last.getBoundingClientRect().bottom;
+  // A pair taller than the sidebar shows its first page.
+  const by = top < b.top || bottom - top > b.height ? top - b.top - 8
+    : bottom > b.bottom ? bottom - b.bottom + 8 : 0;
+  const near = glide && ensureVisible && _sidebarOpen && Math.abs(by) < b.height && !_lessMotion();
+  _placeThumbMarker(near);
+  // Not scrollIntoView: a second smooth one would cancel the page's own scroll.
+  if (by && ensureVisible && _sidebarOpen) box.scrollBy({ top: by, behavior: near ? 'smooth' : 'instant' });
+}
+
+const _lessMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Put the frame around the shown page, or around both pages of a spread, gliding there or at once. */
+function _placeThumbMarker(glide) {
+  const buttons = _shownPages().map(n => _thumbnailButtons.get(n)).filter(Boolean);
+  const rects = buttons.map(button =>
+    (button.querySelector('.thumb-stack') || button.querySelector('.thumbnail-canvas-wrap')).getBoundingClientRect());
+  if (!_thumbMarker || !rects[0]?.width) return;     // not laid out (outline tab showing)
+  const left = Math.min(...rects.map(q => q.left));
+  const right = Math.max(...rects.map(q => q.right));
+  const top = rects[0].top;
+  // Around a pair the frame takes in both page labels.
+  const bottom = buttons.length > 1
+    ? buttons.at(-1).querySelector('.thumbnail-page-label').getBoundingClientRect().bottom
+    : rects[0].bottom;
+  const r = { left, top, width: right - left, height: bottom - top };
+  const list = _thumbMarker.parentElement.getBoundingClientRect();
+  // 2px frame, 2px gap
+  moveGlider(_thumbMarker, {
+    x: Math.round(r.left - list.left) - 4,
+    y: Math.round(r.top - list.top) - 4,
+    w: Math.round(r.width) + 8,
+    h: Math.round(r.height) + 8,
+  }, glide);
+}
+
+/** Hold the page number and thumbnail on the page being scrolled to until it arrives. */
+function _startNav(pageNumber) {
+  _navTarget = pageNumber;
+  clearTimeout(_navTimer);
+  _navTimer = setTimeout(_endNav, 1000);             // nothing scrolled, or no scrollend
+}
+
+function _endNav() {
+  if (!_navTarget) return;
+  _navTarget = 0;
+  clearTimeout(_navTimer);
+  const pageNumber = pdfViewer?.currentPageNumber;
+  if (!pageNumber || pageNumber === _activeThumbnailPage) return;
+  const inp = document.getElementById('page-number-input');
+  if (inp) inp.value = pageNumber;
+  _setActiveThumbnail(pageNumber);
+}
+
+/** Previous / next page (a whole spread in two-page view). */
+function _stepPage(dir) {
+  if (!pdfViewer) return;
+  // A second press while still scrolling counts from the page being scrolled to.
+  if (_navTarget && _navTarget !== pdfViewer.currentPageNumber) pdfViewer.currentPageNumber = _navTarget;
+  _navTarget = 0;
+  if (dir > 0) pdfViewer.nextPage(); else pdfViewer.previousPage();
+  _startNav(pdfViewer.currentPageNumber);
 }
 
 function _goToPage(pageNumber, { smooth = false } = {}) {
   if (!pdfDoc || !pdfViewer || pageNumber < 1 || pageNumber > pdfDoc.numPages) return;
+  // Scroll to a neighbouring page; go straight to one further away instead of
+  // rushing past everything in between.
+  const glide = smooth && Math.abs(pageNumber - pdfViewer.currentPageNumber) <= 2 && !_lessMotion();
+  const container = document.getElementById('viewerContainer');
+  _startNav(pageNumber);
+  container.style.scrollBehavior = glide ? '' : 'auto';   // PDF.js scrolls on the next line
   pdfViewer.currentPageNumber = pageNumber;
 
   const pageView = pdfViewer.getPageView(pageNumber - 1);
   pageView?.div?.scrollIntoView({
-    behavior: smooth ? 'smooth' : 'auto',
+    behavior: glide ? 'smooth' : 'instant',
     block: 'start',
     inline: 'nearest',
   });
+  container.style.scrollBehavior = '';
 }
 
 function _setTwoPageView(enabled, { preservePage = false } = {}) {
@@ -1512,6 +1632,8 @@ async function _downloadTransformed() {
 // First choice (Chrome, Edge, Opera): the same vector copy as "Download in this
 // mode", loaded into a hidden frame and printed by the browser's own PDF viewer,
 // so text is as sharp as the printer allows and highlights look as on screen.
+// Unlike the download, its pages are laid out on the usual paper here (A4 or
+// Letter) with their background out to the edges: see print-paper.js.
 //
 // Otherwise (Firefox, the browser's PDF viewer turned off, encrypted files):
 // window.print() on the live viewer would print the toolbar plus whichever
@@ -1545,6 +1667,7 @@ async function _printVector(toast) {
   if (isFirefox() || !navigator.pdfViewerEnabled) return false;
 
   const blob = await exportVectorCopy(pdfDoc, {
+    sheet: localPaper(),
     onProgress: (done, total) => toast.update(`Preparing page ${done} of ${total}…`),
   });
 
@@ -1602,6 +1725,7 @@ async function _printDocument() {
   let container = null, sheet = null;
   const cleanup = () => {
     container?.remove();
+    document.documentElement.style.removeProperty('--nivra-sheet');
     if (sheet) document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== sheet);
     urls.splice(0).forEach(u => URL.revokeObjectURL(u));
     container = sheet = null;
@@ -1618,28 +1742,31 @@ async function _printDocument() {
       onProgress: (done, total) => toast.update(`Preparing page ${done} of ${total}…`),
     });
 
-    // One named @page per distinct page size, so mixed portrait / landscape /
-    // custom-size documents each print on a correctly sized sheet.
+    // Each page takes a whole sheet of the usual paper here, centred, on its own
+    // background colour. The sizes are absolute because Firefox's vh leaves out the
+    // default margins in print, even with @page { margin: 0 }.
+    const [short, long] = localPaper();
+    const css = c => `rgb(${c.map(v => Math.round(v * 255)).join(' ')})`;
+    const isWide = pt => pt[0] > pt[1];
+    document.documentElement.style.setProperty('--nivra-sheet', css(pages[0].edge));
     container = document.createElement('div');
     container.id = 'nivra-print';
-    const names = new Map();
-    let rules = '@page { margin: 0; }\n';
-    const imgs = pages.map(({ blob, pt }) => {
-      const key = `${Math.round(pt[0] * 100)}x${Math.round(pt[1] * 100)}`;
-      let name = names.get(key);
-      if (!name) {
-        name = `nivra-p${names.size}`;
-        names.set(key, name);
-        rules += `@page ${name} { size: ${pt[0].toFixed(2)}pt ${pt[1].toFixed(2)}pt; margin: 0; }\n` +
-                 `.${name} { page: ${name}; }\n`;
-      }
+    const rules = `@page { margin: 0; }
+@page nivra-tall { size: ${short}pt ${long}pt; margin: 0; }
+@page nivra-wide { size: ${long}pt ${short}pt; margin: 0; }
+.nivra-tall { page: nivra-tall; }
+.nivra-wide { page: nivra-wide; }
+`;
+    const imgs = pages.map(({ blob, pt, edge }) => {
       const url = URL.createObjectURL(blob);
       urls.push(url);
 
+      const wide = isWide(pt);
       const wrap = document.createElement('div');
-      wrap.className = `nivra-print-page ${name}`;
-      wrap.style.width  = `${pt[0].toFixed(2)}pt`;
-      wrap.style.height = `${pt[1].toFixed(2)}pt`;
+      wrap.className = `nivra-print-page ${wide ? 'nivra-wide' : 'nivra-tall'}`;
+      // A hair short of the sheet, so rounding never spills onto a blank one.
+      wrap.style.height = `${((wide ? short : long) * 0.999).toFixed(2)}pt`;
+      wrap.style.background = css(edge);
       const img = new Image();
       img.alt = '';
       img.src = url;
@@ -1647,6 +1774,13 @@ async function _printDocument() {
       container.appendChild(wrap);
       return img;
     });
+
+    // Repeated on every sheet, behind the pages. Firefox prints the background of an
+    // element, but not that of the document unless "Print backgrounds" is on.
+    // Inside the first page: on its own before it, it could count as a sheet.
+    const backdrop = document.createElement('div');
+    backdrop.className = 'nivra-print-backdrop';
+    container.firstChild.appendChild(backdrop);
 
     // A constructable stylesheet, not a <style> element: an inserted <style> would need
     // style-src 'unsafe-inline' in the extension CSP, a constructed sheet does not.

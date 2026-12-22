@@ -88,3 +88,54 @@ test('original mode returns the file unchanged (annotations untouched)', async (
   const blob = await exportVectorPdf({ numPages: 1, getData: async () => bytes }, { mode: 'original', brightness: 100, contrast: 100, paper: null });
   assert.deepEqual(new Uint8Array(await blob.arrayBuffer()), bytes);
 });
+
+// ── Printing on paper of another shape (transformations/print-paper.js) ──────
+const { fitSheet, commonColour, localPaper } = await import('../transformations/print-paper.js');
+const A4 = [595.28, 841.89];
+
+test('localPaper: Letter where printers hold Letter, A4 elsewhere', () => {
+  assert.deepEqual(localPaper('America/New_York'), [612, 792]);
+  assert.deepEqual(localPaper('Europe/London'), A4);
+  assert.deepEqual(localPaper('Asia/Calcutta'), A4);
+});
+
+test('fitSheet turns the sheet with the page and leaves pages of its own shape alone', () => {
+  assert.equal(fitSheet(595, 842, A4), null);
+  assert.equal(fitSheet(842, 1191, A4), null, 'A3 has the shape of A4');
+  assert.ok(Math.abs(fitSheet(612, 792, A4).scale - 595.28 / 612) < 1e-9);
+  const wide = fitSheet(960, 540, A4);
+  assert.deepEqual([wide.width, wide.height], [841.89, 595.28]);
+});
+
+test('commonColour finds the background among a few other pixels', () => {
+  assert.deepEqual(commonColour([0, 0, 0, 255, 255, 0, 0, 255, 0, 0, 0, 255]), [0, 0, 0]);
+});
+
+test('print copy: a Letter page fills an A4 sheet; the download keeps the page size', async () => {
+  const doc = await PDFDocument.create();
+  doc.addPage([612, 792]).drawText('Hello', { x: 50, y: 700 });
+  doc.addPage([612, 792]);   // already dark: not recoloured, still laid out on the sheet
+  const bytes = await doc.save();
+  const run = async sheet => {
+    const blob = await exportVectorPdf({ numPages: 2, getData: async () => bytes }, {
+      mode: 'smart-dark', brightness: 100, contrast: 100, paper: null, sheet,
+      decide: async (_, n) => ({ pageClass: n === 2 ? 'dark-bg' : 'normal', photos: [] }),
+      edge: async (_, n) => (n === 2 ? [0.1, 0.1, 0.2] : [1, 1, 1]),
+    });
+    return PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
+  };
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} ≈ ${b}`);
+
+  const print = await run(A4);
+  for (const page of print.getPages()) {
+    near(page.getWidth(), A4[0]);
+    near(page.getHeight(), A4[1]);
+  }
+  const body = page => text(print.context.lookup(page.node.get(N('Contents')), PDFStream));
+  const [first, second] = print.getPages();
+  assert.match(body(first), /^q\n0\.97\d+ 0 0 0\.97\d+ 0 0 cm\nq 1 1 1 rg 0 -\d/, 'the ground starts below the page');
+  assert.match(body(second), /q 0\.1 0\.1 0\.2 rg/, 'a dark page is carried on in its own colour');
+  assert.doesNotMatch(body(second), /NivraInv/);
+
+  assert.deepEqual((await run(null)).getPages()[0].getSize(), { width: 612, height: 792 });
+});

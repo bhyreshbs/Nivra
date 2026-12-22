@@ -17,6 +17,7 @@ globalThis.browser = {
     local: {
       get: async key => (key in store ? { [key]: store[key] } : {}),
       set: async obj => { Object.assign(store, obj); },
+      remove: async key => { delete store[key]; },
     },
   },
   runtime: {
@@ -180,4 +181,10 @@ test('update keeps a stored false and opens the update page only', async () => {
   assert.deepEqual(created, ['https://bhyreshbs.github.io/Nivra/update.html?v=9.9.9&b=firefox&from=1.7.0']);
   assert.equal(windows.length, 0, 'no setup window on update');
   assert.equal(await bg.isEnabled(), false);
+});
+
+test('the recent-files history of older versions is deleted', async () => {
+  store.nivraRecent = [{ name: 'a.pdf', url: 'https://example.com/a.pdf' }];
+  await listeners.installed({ reason: 'update', previousVersion: '1.7.5' });
+  assert.equal('nivraRecent' in store, false);
 });

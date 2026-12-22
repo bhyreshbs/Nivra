@@ -36,7 +36,7 @@ Nivra opens PDFs in a fast, local viewer that makes them easier on your eyes —
 - A compact bottom bar that collapses out of the way
 - Keyboard shortcuts: D flips between Original and your look, ? lists them all (Ctrl+F search, Ctrl+B sidebar, R rotate, Ctrl+P print)
 - Schedule: switch to Night in the evening and back to Reading in the morning, or follow your system's dark mode
-- Recent files in the popup, kept only on your device
+- Recent files in the popup, kept only on your device (leave this line out for Firefox)
 - Read aloud with your browser's built-in voices, spoken on your device
 - Presentation mode: full screen, one page at a time, turned with arrow keys or a tap
 
@@ -108,7 +108,7 @@ Permissions:
 - `webRequest` + `webRequestBlocking`: background/sw.firefox.js redirects main_frame requests whose URL path ends in .pdf to viewer/viewer.html?file=<url> while the user has Nivra switched on. Nothing else is inspected or changed.
 - Host permissions `*://*/*.pdf*` (and the .PDF / .Pdf variants): needed for that redirect and for the viewer to download the PDF. Since 1.7.2 also `*://*.dropbox.com/*` and `*://*.dropboxusercontent.com/*`: a Dropbox share link (…/x.pdf?dl=0) returns an HTML preview page, so the viewer re-requests it with dl=1, which redirects to dropboxusercontent.com; the host access lets the viewer read that response. No other URLs are requested. The popup asks the user to grant them (permissions.request) because Firefox treats MV3 host permissions as opt-in.
 - `storage`: user settings (on/off, display mode, brightness, contrast, per-site look). Never transmitted.
-- `activeTab`: the popup checks whether the current tab is a PDF to offer "Open in Nivra".
+- `activeTab`: the popup checks whether the current tab is a PDF, so switching Nivra on or off moves that PDF into or out of Nivra.
 - CSP `wasm-unsafe-eval`: required by PDF.js's WebAssembly image decoders (JPEG2000, JBIG2, colour management), all shipped in pdfjs/web/wasm/. No remote code, no eval.
 - No data collection (data_collection_permissions: none). The only network requests are the user's own PDF downloads and, when the popup opens, one GET of the static file https://bhyreshbs.github.io/Nivra/version.json (cached 6 hours, no identifiers sent) to show an "update available" notice. On first install a setup window (setup/setup.html, an extension page that asks the user to allow site access) and a static welcome page are opened; after an update a static "what's new" page is opened; an uninstall URL is set. The static pages are on bhyreshbs.github.io/Nivra (GitHub Pages); the URLs carry only the version, the previous version (update page) and b=firefox.
 

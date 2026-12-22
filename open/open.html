@@ -7,15 +7,39 @@
   <link rel="stylesheet" href="open.css">
 </head>
 <body>
-  <main class="card">
-    <h1>Open a PDF in Nivra</h1>
-    <label class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop a PDF file">
-      <strong id="drop-text">Drop a PDF here</strong>
-      <span>or click to choose a file</span>
-      <input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
-    </label>
-    <p class="hint">Firefox does not let add-ons read PDFs saved on your computer, so choose the file here. It stays on your device.</p>
-  </main>
+  <!-- The label fills the window, so a click anywhere opens the file dialog. -->
+  <label class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop a PDF file">
+    <span class="copy">
+      <strong id="drop-text" role="status">Choose a PDF</strong>
+      <span class="how">Click anywhere, press <kbd>Enter</kbd> or drop the file here</span>
+      <span class="hint">The file stays on your device</span>
+    </span>
+
+    <!-- One page, half as printed and half in Smart Dark: text flips, the picture keeps its colours. -->
+    <span class="page" aria-hidden="true">
+      <svg class="page-light" viewBox="0 0 144 192">
+        <rect class="sheet" width="144" height="192" rx="6"/>
+        <g class="picture">
+          <rect class="sky" x="16" y="16" width="112" height="64"/>
+          <circle class="sun" cx="72" cy="42" r="11"/>
+          <path class="hill" d="M16 66 46 50l30 18 22-10 30 14v8H16z"/>
+        </g>
+        <path class="title" d="M16 98h76"/>
+        <path class="lines" d="M16 116h112M16 128h104M16 140h112M16 152h96M16 164h112M16 176h56"/>
+      </svg>
+      <svg class="page-dark" viewBox="0 0 144 192">
+        <rect class="sheet" width="144" height="192" rx="6"/>
+        <g class="picture">
+          <rect class="sky" x="16" y="16" width="112" height="64"/>
+          <circle class="sun" cx="72" cy="42" r="11"/>
+          <path class="hill" d="M16 66 46 50l30 18 22-10 30 14v8H16z"/>
+        </g>
+        <path class="title" d="M16 98h76"/>
+        <path class="lines" d="M16 116h112M16 128h104M16 140h112M16 152h96M16 164h112M16 176h56"/>
+      </svg>
+    </span>
+    <input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
+  </label>
   <script type="module" src="open.js"></script>
 </body>
 </html>

@@ -22,19 +22,28 @@
  */
 
 import { vectorPlan } from './vector-plan.js';
+import { fitSheet, edgeColour } from './print-paper.js';
 
 const PDF_LIB_URL = new URL('../vendor/pdf-lib/pdf-lib.esm.min.mjs', import.meta.url).href;
 const DECIDE_MAX_SIDE = 1000;   // px: offscreen render used only to classify unseen pages
+const EDGE_MAX_SIDE = 240;      // px: offscreen render used only to read a page's background
+const AS_IS = { lumInvert: false, steps: [] };
 
 /**
  * @param {PDFDocumentProxy} pdfDoc — the open document (PDF.js)
  * @param {{mode:string, brightness:number, contrast:number, paper:{bg:string,text:string}|null,
  *          onProgress?:(done:number,total:number)=>void,
- *          decide?:(pdfDoc, pageNumber:number)=>Promise<{pageClass:string, photos:number[][]}>}} opts
- *        decide — Smart Dark page decision (replaceable in tests)
+ *          sheet?:number[]|null,
+ *          decide?:(pdfDoc, pageNumber:number)=>Promise<{pageClass:string, photos:number[][]}>,
+ *          edge?:(pdfDoc, pageNumber:number)=>Promise<number[]>}} opts
+ *        sheet  — for printing: [width, height] in points of the paper. Each page is centred
+ *                 on it and its background carried on to the paper's edges.
+ *        decide — Smart Dark page decision; edge — a page's background colour (replaceable in tests)
  * @returns {Promise<Blob>}
  */
-export async function exportVectorPdf(pdfDoc, { mode, brightness, contrast, paper, onProgress, decide = _decide }) {
+export async function exportVectorPdf(pdfDoc, {
+  mode, brightness, contrast, paper, onProgress, sheet = null, decide = _decide, edge = _edge,
+}) {
   const plan = vectorPlan({ mode, brightness, contrast, paper });
   const bytes = await pdfDoc.getData();
   if (plan.identity) return new Blob([bytes], { type: 'application/pdf' });
@@ -54,29 +63,47 @@ export async function exportVectorPdf(pdfDoc, { mode, brightness, contrast, pape
   for (let i = 0; i < pages.length; i++) {
     onProgress?.(i + 1, pages.length);
 
+    const visible = _visibleBox(pages[i]);
+    const fit = sheet && fitSheet(visible.width, visible.height, sheet);
+    let recolour = plan;
     let photos = [];
     if (plan.pipeline) {
       const decision = await decide(pdfDoc, i + 1);
-      if (plan.skipDarkPages && decision.pageClass === 'dark-bg') continue;   // as on screen
-      photos = decision.photos;
+      if (plan.skipDarkPages && decision.pageClass === 'dark-bg') {   // left alone, as on screen
+        if (!fit) continue;
+        recolour = AS_IS;
+      } else {
+        photos = decision.photos;
+      }
     }
 
     const node = pages[i].node;
-    const box = pages[i].getMediaBox();
+    // On a sheet only the visible part counts: what is cropped off must not show beside it.
+    const box = fit ? visible : pages[i].getMediaBox();
+    const area = fit ? _sheetArea(box, fit, await edge(pdfDoc, i + 1)) : _pageArea(box);
     // The page as the viewer shows it: its content plus its drawn markup
     // (highlights, ink, shapes, stamps), so the markup is recoloured with it.
     const form = _withMarkup(lib, ctx, writer, node, box, _pageToForm(lib, ctx, node, box, shared));
 
     const xobjects = { NivraPage: form };
-    if (plan.lumInvert) xobjects.NivraInv = writer.invertedForm(form, box);
+    if (recolour.lumInvert) xobjects.NivraInv = writer.invertedForm(form, area);
 
     node.set(N('Resources'), ctx.obj({
       XObject: xobjects,
-      ExtGState: writer.gstates(plan),
+      ExtGState: writer.gstates(recolour),
     }));
-    node.set(N('Contents'), ctx.register(ctx.flateStream(writer.content(plan, box, photos))));
+    node.set(N('Contents'), ctx.register(ctx.flateStream(writer.content(recolour, area, photos))));
     // Blend in RGB (a CMYK page would otherwise blend subtractively in some readers).
     node.set(N('Group'), ctx.obj({ Type: 'Group', S: 'Transparency', CS: 'DeviceRGB' }));
+
+    if (fit) {
+      const o = area.outer;
+      const s = area.scale;
+      for (const b of ['BleedBox', 'TrimBox', 'ArtBox']) node.delete(N(b));
+      pages[i].setMediaBox(o.x * s, o.y * s, o.width * s, o.height * s);
+      pages[i].setCropBox(o.x * s, o.y * s, o.width * s, o.height * s);
+      pages[i].scaleAnnotations(s, s);
+    }
   }
 
   // Print at actual size by default. Browsers otherwise shrink the page to the
@@ -109,6 +136,50 @@ async function _decide(pdfDoc, pageNumber) {
     canvas.width = canvas.height = 0;
     page.cleanup();
   }
+}
+
+/** The background along a page's edges, from a small offscreen render of the original. */
+async function _edge(pdfDoc, pageNumber) {
+  const page = await pdfDoc.getPage(pageNumber);
+  const base = page.getViewport({ scale: 1 });
+  const viewport = page.getViewport({ scale: EDGE_MAX_SIDE / Math.max(base.width, base.height) });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(8, Math.floor(viewport.width));
+  canvas.height = Math.max(8, Math.floor(viewport.height));
+  try {
+    await page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport }).promise;
+    return edgeColour(canvas);
+  } finally {
+    canvas.width = canvas.height = 0;
+    page.cleanup();
+  }
+}
+
+// ─── Where a page is painted ──────────────────────────────────────────────────
+//
+// outer: everything that gets painted and recoloured, in the page's own units
+// ground: what lies under the page; scale: page units → sheet
+
+/** What a reader shows of the page: its crop box, within the media box. */
+function _visibleBox(page) {
+  const m = page.getMediaBox();
+  const c = page.getCropBox();
+  const x = Math.max(m.x, c.x), y = Math.max(m.y, c.y);
+  const width = Math.min(m.x + m.width, c.x + c.width) - x;
+  const height = Math.min(m.y + m.height, c.y + c.height) - y;
+  return width > 0 && height > 0 ? { x, y, width, height } : m;
+}
+
+const _pageArea = box => ({ box, outer: box, ground: _sheet(_rect(box)), scale: 1 });
+
+function _sheetArea(box, { width, height, scale }, colour) {
+  const w = width / scale, h = height / scale;
+  const outer = { x: box.x - (w - box.width) / 2, y: box.y - (h - box.height) / 2, width: w, height: h };
+  // White under the page itself, a little short of its edge: where a dark page meets
+  // its dark surround, white reaching the seam would show as a hairline.
+  const inner = { x: box.x + 1, y: box.y + 1, width: box.width - 2, height: box.height - 2 };
+  const ground = `q ${colour.map(_n).join(' ')} rg ${_rect(outer)} f 1 g ${_rect(inner)} f Q`;
+  return { box, outer, ground, scale };
 }
 
 // ─── The original page as a Form XObject ──────────────────────────────────────
@@ -337,13 +408,13 @@ class PageWriter {
   }
 
   /** The page with light and dark swapped (an isolated group, so it is opaque). */
-  invertedForm(pageForm, box) {
-    const rect = _rect(box);
-    const content = `${_sheet(rect)} /NivraPage Do /NivraDiff gs 1 g ${rect} f`;
+  invertedForm(pageForm, { outer, ground }) {
+    const rect = _rect(outer);
+    const content = `${ground} /NivraPage Do /NivraDiff gs 1 g ${rect} f`;
     const form = this.ctx.flateStream(content, {
       Type: 'XObject',
       Subtype: 'Form',
-      BBox: [box.x, box.y, box.x + box.width, box.y + box.height],
+      BBox: [outer.x, outer.y, outer.x + outer.width, outer.y + outer.height],
       Group: { Type: 'Group', S: 'Transparency', I: true, CS: 'DeviceRGB' },
       Resources: {
         XObject: { NivraPage: pageForm },
@@ -353,9 +424,10 @@ class PageWriter {
     return this.ctx.register(form);
   }
 
-  content(plan, box, photos) {
-    const rect = _rect(box);
-    const ops = ['q', _sheet(rect), '/NivraPage Do'];
+  content(plan, { box, outer, ground, scale }, photos) {
+    const rect = _rect(outer);
+    const ops = ['q', ground, '/NivraPage Do'];
+    if (scale !== 1) ops.splice(1, 0, `${scale.toFixed(6)} 0 0 ${scale.toFixed(6)} 0 0 cm`);
     if (plan.lumInvert) ops.push('q /NivraLum gs /NivraInv Do Q');
     plan.steps.forEach((s, i) => {
       ops.push(`q /NivraG${i} gs ${s.rgb.map(_n).join(' ')} rg ${rect} f Q`);
@@ -363,7 +435,7 @@ class PageWriter {
     // Photographs: the untouched page again, clipped to each picture.
     for (const [a, b, c, d, e, f] of photos) {
       const pt = (x, y) => `${_n(a * x + c * y + e)} ${_n(b * x + d * y + f)}`;
-      ops.push(`q ${pt(0, 0)} m ${pt(1, 0)} l ${pt(1, 1)} l ${pt(0, 1)} l h W n ${_sheet(rect)} /NivraPage Do Q`);
+      ops.push(`q ${pt(0, 0)} m ${pt(1, 0)} l ${pt(1, 1)} l ${pt(0, 1)} l h W n ${_sheet(_rect(box))} /NivraPage Do Q`);
     }
     ops.push('Q');
     return ops.join('\n');

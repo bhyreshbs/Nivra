@@ -111,26 +111,29 @@
     </defs>
 
     <g clip-path="url(#body)">
-      <!-- two halves of the page -->
+      <!-- two halves of the page: light turning to dark, the way Nivra works -->
       <g filter="url(#bleed)">
-        <rect x="0" y="0" width="256" height="512" fill="#17140f"/>
-        <rect x="256" y="0" width="256" height="512" fill="#efe6d2"/>
+        <rect x="0" y="0" width="256" height="512" fill="#efe6d2"/>
+        <rect x="256" y="0" width="256" height="512" fill="#17140f"/>
       </g>
 
       <!-- the N, inverted across the seam -->
       <g filter="url(#wobble)">
-        <use href="#N" clip-path="url(#L)" fill="#efe6d2"/>
-        <use href="#N" clip-path="url(#R)" fill="#17140f"/>
+        <use href="#N" clip-path="url(#L)" fill="#17140f"/>
+        <use href="#N" clip-path="url(#R)" fill="#efe6d2"/>
       </g>
 
       <!-- off-register sun / moon -->
-      <g style="mix-blend-mode:multiply" filter="url(#wobble)">
-        <circle cx="262" cy="78" r="34" fill="#d9482b"/>
+      <g filter="url(#wobble)">
+        <circle cx="256" cy="76" r="34" fill="#d9482b"/>
       </g>
       <circle cx="257" cy="74" r="34" fill="none" stroke="#17140f" stroke-opacity=".0"/>
 
       <!-- the seam: a hairline, slightly crooked -->
       <path d="M256 20 L257 160 L255 300 L256 500" stroke="#d9482b" stroke-width="2" fill="none" opacity=".55" filter="url(#wobble)"/>
+
+      <!-- paper edge, so the dark half keeps its shape on dark backgrounds -->
+      <path d="M62 18 C170 8 342 12 452 20 C494 24 500 44 500 70 C506 180 504 330 498 446 C496 486 480 500 446 502 C340 508 172 506 66 500 C26 498 12 484 12 448 C6 336 10 178 14 66 C16 36 30 22 62 18 Z" fill="none" stroke="#efe6d2" stroke-width="16"/>
 
       <!-- press grain and a little wear -->
       <rect width="512" height="512" filter="url(#grain)" opacity=".28" style="mix-blend-mode:multiply"/>
@@ -148,8 +151,8 @@
 
 <section>
   <h1>Nivra — the mark</h1>
-  <p class="note">A page split into day and night. The N runs across the seam and flips with it —
-    paper on ink, ink on paper — which is exactly what Nivra does to a document. The vermilion disc is the
+  <p class="note">A page turning from day to night. The N runs across the seam and flips with it —
+    ink on paper, paper on ink — which is exactly what Nivra does to a document. The vermilion disc is the
     sun or the moon, printed a hair off-register like a two-colour woodblock print.
     Take your screenshot of the large one (or use the PNG buttons below).</p>
 

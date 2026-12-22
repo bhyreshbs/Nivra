@@ -498,26 +498,25 @@ function _icon(paths, size = 16) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('width', size);
   svg.setAttribute('height', size);
-  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('viewBox', '0 0 16 16');
   svg.setAttribute('fill', 'none');
   svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
   for (const d of paths) {
     const p = document.createElementNS(SVG_NS, 'path');
-    p.setAttribute('d', d);
+    p.setAttribute('d', d.replace('!', ''));
+    if (d[0] === '!') { p.setAttribute('fill', 'currentColor'); p.setAttribute('stroke', 'none'); }
     svg.appendChild(p);
   }
   return svg;
 }
+// Drawn on the 16px grid so lines stay sharp; "!" marks a filled shape.
 const ICONS = {
-  prev:  ['M19 20 9 12l10-8z', 'M5 19V5'],
-  next:  ['m5 4 10 8-10 8z', 'M19 5v14'],
-  play:  ['M7 4v16l13-8z'],
-  pause: ['M7 4h3v16H7z', 'M14 4h3v16h-3z'],
-  close: ['M18 6 6 18', 'm6 6 12 12'],
+  prev:  ['!M12.5 2.5v11L5 8z', 'M3.5 2.5v11'],
+  next:  ['!M3.5 2.5v11L11 8z', 'M12.5 2.5v11'],
+  play:  ['!M4 2v12l9-6z'],
+  pause: ['!M4 2h3v12H4zM9 2h3v12H9z'],
+  close: ['m3 3 10 10M13 3 3 13'],
 };
 
 function _button(id, label, icon, onClick) {

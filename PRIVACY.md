@@ -1,6 +1,6 @@
 # Nivra — Privacy Policy
 
-_Last updated: 17 December 2026_
+_Last updated: 22 December 2026_
 
 Nivra is a PDF viewer extension for Microsoft Edge, Opera, Firefox and other Chromium browsers. It is built to work entirely on your device.
 
@@ -14,12 +14,12 @@ Nivra is a PDF viewer extension for Microsoft Edge, Opera, Firefox and other Chr
 
 ## What Nivra stores
 
-Nivra saves a few settings in your browser (`chrome.storage.local`, `browser.storage.local` in Firefox): whether Nivra is turned on, your display mode, brightness, contrast, custom page and text colours, zoom, sidebar and toolbar state, and — if you tick "Remember for this site" — the appearance chosen for that website's hostname. To reopen a PDF where you left off, it also keeps the page and position you last read in each of your 300 most recent PDFs, keyed by the PDF's internal fingerprint (an ID stored inside the file), never its name, address or contents. For the "Recent" list in the popup it keeps your last 10 opened PDFs: the file name, the web or file address it was opened from (none for files you choose or drop in the popup), that fingerprint, and when you opened it. Nothing is added to this list from private or incognito windows, and you can remove entries or clear the list in the popup. If you turn on the schedule, it also stores the times and looks you chose. It also keeps your reading speed and chosen voice. This data stays on your device. It is not synced or transmitted. Removing the extension deletes it.
+Nivra saves a few settings in your browser (`chrome.storage.local`, `browser.storage.local` in Firefox): whether Nivra is turned on, your display mode, brightness, contrast, custom page and text colours, zoom, sidebar and toolbar state, and — if you tick "Remember for this site" — the appearance chosen for that website's hostname. To reopen a PDF where you left off, it also keeps the page and position you last read in each of your 300 most recent PDFs, keyed by the PDF's internal fingerprint (an ID stored inside the file), never its name, address or contents. For the "Recent" list in the popup (not in Firefox) it keeps your last 10 opened PDFs: the file name, the web or file address it was opened from (none for files you choose or drop in the popup), that fingerprint, and when you opened it. Nothing is added to this list from private or incognito windows, and you can remove entries or clear the list in the popup. If you turn on the schedule, it also stores the times and looks you chose. It also keeps your reading speed and chosen voice. This data stays on your device. It is not synced or transmitted. Removing the extension deletes it.
 
 ## What Nivra does not do
 
 - No accounts, analytics, telemetry, advertising or tracking.
-- No data is sold, shared or sent to third parties, except feedback you choose to send (see below).
+- No data is sold, shared or sent to third parties, except feedback or a donation you choose to send (see below).
 - No remote code is loaded; everything Nivra runs ships inside the extension package.
 
 ## Install and uninstall pages
@@ -33,6 +33,10 @@ When you open the Nivra popup, it may fetch one small static file, `version.json
 ## Feedback you choose to send
 
 The goodbye page has an optional feedback form. If you press **Send feedback**, the reason you pick, your note, and your email address if you add one are sent to us through the Web3Forms service (web3forms.com), which delivers them to our inbox. The message also includes the Nivra version and your browser family. Nothing is sent unless you press the button, and Nivra itself never sends feedback.
+
+## Donations
+
+The donate page on this site is optional, and Nivra works the same whether you use it or not. Once you choose an amount there, the page loads the payment button of Razorpay (razorpay.com), the company that handles the payment; until then nothing is loaded from Razorpay. What you enter in the payment window, such as your email address, phone number and card, bank or UPI details, goes to Razorpay and is handled under [Razorpay's privacy policy](https://razorpay.com/privacy/). In our Razorpay account we see the donation: its amount, its status and the contact details you entered, but not your full card number or any password. The extension itself contains no payment code and never sends anything to Razorpay.
 
 ## Permissions
 
@@ -52,7 +56,7 @@ The goodbye page has an optional feedback form. If you press **Send feedback**, 
 | `webRequest` / `webRequestBlocking` | Redirect navigations to PDF files into Nivra's viewer while Nivra is switched on. No other requests are changed. |
 | Host access to `*.pdf` web URLs | Detect PDF addresses and read the PDF to display it. Firefox asks you to allow this; Since 1.7.2 this also covers `dropbox.com` and `dropboxusercontent.com`, so PDFs shared from Dropbox can be read. Nivra does not request access to other pages or to files on your computer. |
 | `storage` | Save the settings listed above. |
-| `activeTab` | Let the toolbar popup see whether the current tab is a PDF so it can offer "Open in Nivra". |
+| `activeTab` | Let the toolbar popup see whether the current tab is a PDF, so switching Nivra on or off moves that PDF into or out of Nivra. |
 
 Firefox does not let add-ons open files from your computer, so local PDFs stay in Firefox's own viewer unless you drop one on the Nivra popup.
 

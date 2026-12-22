@@ -127,6 +127,8 @@ api.runtime.onInstalled.addListener(async (details) => {
   }
   await _syncWithStorage();
   _registerUninstallPage();
+  // Up to 1.7.5 the popup listed recent files in Firefox too; do not keep that history.
+  Promise.resolve(api.storage.local.remove('nivraRecent')).catch(() => {});
   // Welcome page on a fresh install only, not on updates or browser updates.
   if (details?.reason === 'install') {
     Promise.resolve(api.tabs.create({ url: _sitePage('welcome.html') })).catch(() => {});

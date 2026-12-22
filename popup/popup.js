@@ -8,6 +8,9 @@
  *   - "Open in Nivra" — detects if the active tab has a PDF and redirects it
  *   - "File URL Access" — opens the extension detail page for file access
  *   - Recent files — kept on this device only (settings/recent.js)
+ *   Firefox has neither of the last three: web PDFs open in Nivra by themselves once
+ *   site access is allowed (the red banner asks for it), and extension pages there
+ *   cannot reopen files from the computer, which left the recent list mostly dead ends.
  */
 
 import { putFile } from '../settings/handoff.js';
@@ -91,9 +94,18 @@ function _isFirefoxLocalFile(url) {
     _setToggleUI(true);
   }
 
+  requestAnimationFrame(() => requestAnimationFrame(() => statusCard.classList.add('is-ready')));
+
   // Check active tab for PDF
   _checkActiveTab();
 })();
+
+/** Show the tab's PDF in Nivra, if it is a PDF that Nivra can read. */
+function _moveIntoNivra(tab) {
+  if (!_isRawPdfUrl(tab.url) || _isFirefoxLocalFile(tab.url)) return;
+  chrome.tabs.update(tab.id, { url: chrome.runtime.getURL(VIEWER_PATH) + '?file=' + encodeURIComponent(tab.url) });
+  window.close();
+}
 
 // ─── Toggle handler ───────────────────────────────────────────────────────────
 toggle.addEventListener('change', async () => {
@@ -125,11 +137,7 @@ toggle.addEventListener('change', async () => {
       // Enabled → if the current tab has a raw PDF URL (e.g. user disabled
       // Nivra, opened a PDF in Chrome viewer, then re-enabled), push it
       // through the Nivra viewer.
-      if (_isRawPdfUrl(tab.url) && !_isFirefoxLocalFile(tab.url)) {
-        const nivraUrl = chrome.runtime.getURL(VIEWER_PATH) + '?file=' + encodeURIComponent(tab.url);
-        chrome.tabs.update(tab.id, { url: nivraUrl });
-        window.close();
-      }
+      _moveIntoNivra(tab);
     }
   } catch (err) {
     console.error('[Nivra Popup] Failed to send toggle message to SW:', err);
@@ -142,18 +150,19 @@ function _setToggleUI(enabled) {
   if (enabled) {
     statusCard.classList.add('active');
     statusDot.classList.add('on');
-    statusLabel.textContent = 'Active';
-    statusDetail.textContent = 'Intercepting PDF files';
+    statusLabel.textContent = 'On';
+    statusDetail.textContent = 'PDFs open in Nivra';
   } else {
     statusCard.classList.remove('active');
     statusDot.classList.remove('on');
-    statusLabel.textContent = 'Disabled';
-    statusDetail.textContent = `PDFs use ${BROWSER}'s default viewer`;
+    statusLabel.textContent = 'Off';
+    statusDetail.textContent = `PDFs open in ${BROWSER}’s own viewer`;
   }
 }
 
 // ─── Open in Nivra ────────────────────────────────────────────────────────────
 async function _checkActiveTab() {
+  if (IS_FIREFOX) return;
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.url) return;
@@ -162,17 +171,11 @@ async function _checkActiveTab() {
     const isAlreadyNivra = !!_extractNivraPdfUrl(url);
     const isRawPdf = _isRawPdfUrl(url);
 
-    if (isRawPdf && _isFirefoxLocalFile(url)) {
-      openDetail.textContent = 'Local file: drop it on the box above to open it in Nivra';
-    } else if (isRawPdf) {
+    if (isRawPdf) {
       btnOpenNivra.disabled = false;
-      openDetail.textContent = 'Render this PDF with Nivra';
+      openDetail.textContent = 'This tab has a PDF';
 
-      btnOpenNivra.addEventListener('click', () => {
-        const nivraUrl = chrome.runtime.getURL(VIEWER_PATH) + '?file=' + encodeURIComponent(url);
-        chrome.tabs.update(tab.id, { url: nivraUrl });
-        window.close();
-      });
+      btnOpenNivra.addEventListener('click', () => _moveIntoNivra(tab));
     } else if (isAlreadyNivra) {
       openDetail.textContent = 'Already open in Nivra';
     }
@@ -204,12 +207,33 @@ async function _openLocalFile(file) {
 }
 
 // Firefox closes the popup when the file dialog opens (or a file is dragged in from another
-// window), so the choice never arrives. There the zone opens a full tab with the same picker.
+// window), so the choice never arrives. There the zone opens a small window with the same picker.
+async function _openPickerWindow() {
+  const url = chrome.runtime.getURL('open/open.html');
+  const width = 480, height = 380;
+  try {
+    const win = await chrome.windows.getCurrent();
+    await chrome.windows.create({
+      url: url + '?win=' + win.id, // the PDF opens as a tab of this window
+      type: 'popup', width, height,
+      left: Math.round(win.left + (win.width - width) / 2),
+      top: Math.round(win.top + (win.height - height) / 2),
+      incognito: win.incognito, // private windows have their own IndexedDB
+    });
+  } catch (_) {
+    await chrome.tabs.create({ url }); // e.g. Firefox for Android has no windows API
+  }
+  window.close();
+}
+
 if (IS_FIREFOX) {
-  dropZone.addEventListener('click', async e => {
+  document.getElementById('action-list').hidden = true;
+  dropText.textContent = 'Choose a PDF';
+  dropZone.querySelector('.drop-zone-secondary').textContent = 'Opens a small window';
+  dropZone.setAttribute('aria-label', 'Choose a PDF file in a small window');
+  dropZone.addEventListener('click', e => {
     e.preventDefault();
-    await chrome.tabs.create({ url: chrome.runtime.getURL('open/open.html') });
-    window.close();
+    _openPickerWindow();
   });
   dropZone.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.stopImmediatePropagation(); dropZone.click(); }
@@ -244,8 +268,8 @@ function _openExtensionSettings() {
 // ─── Firefox: site access instead of file-URL access ─────────────────────────
 // Firefox has no "Allow access to file URLs" toggle (the background reports
 // file access as unsupported) and treats host_permissions as opt-in, so nothing
-// is intercepted until the user grants site access. The banner and the File URL
-// Access button are repurposed to show and request that permission.
+// is intercepted until the user grants site access. The banner asks for it; once
+// granted it says, still in red, that files on the computer have to be chosen above.
 const SITE_ORIGINS = (chrome.runtime.getManifest().host_permissions || [])
   .filter(o => !o.startsWith('file:'));
 
@@ -261,6 +285,10 @@ async function _requestSiteAccess() {
   try { granted = await chrome.permissions.request({ origins: SITE_ORIGINS }); }
   catch (err) { console.warn('[Nivra] Site access request failed:', err); }
   _showFirefoxAccess(granted);
+  if (!granted || !toggle.checked) return;
+  // A PDF already open in this tab was loaded before Nivra was allowed to see it.
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab?.url) _moveIntoNivra(tab);
 }
 
 function _showFirefoxAccess(granted) {
@@ -268,7 +296,7 @@ function _showFirefoxAccess(granted) {
   const strong = document.createElement('strong');
   if (granted) {
     strong.textContent = 'Local PDFs open in Firefox’s viewer.';
-    banner.replaceChildren(strong, ' Firefox does not let add-ons open files from your computer. Drop a PDF onto this popup to read it in Nivra.');
+    banner.replaceChildren(strong, ' Firefox does not let add-ons open files from your computer. Click “Choose a PDF” above to read one in Nivra.');
   } else {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -279,16 +307,10 @@ function _showFirefoxAccess(granted) {
       document.createElement('br'), btn);
   }
   banner.hidden = false;
-  banner.classList.toggle('alert', !granted);
-  btnFileAccess.classList.toggle('alert', !granted);
-
-  btnFileAccess.querySelector('.action-text-primary').textContent = 'Site Access';
-  document.getElementById('file-access-detail').textContent = granted
-    ? 'PDF links open in Nivra'
-    : 'Allow Nivra to open PDF links';
+  banner.classList.add('alert');
 }
 
-btnFileAccess.addEventListener('click', () => IS_FIREFOX ? _requestSiteAccess() : _openExtensionSettings());
+btnFileAccess.addEventListener('click', _openExtensionSettings);
 document.getElementById('btn-banner-access').addEventListener('click', _openExtensionSettings);
 
 // Local PDFs only work with "Allow access to file URLs"; say so instead of failing silently.
@@ -304,8 +326,8 @@ document.getElementById('btn-banner-access').addEventListener('click', _openExte
     // Required step: highlight it in red until local-file access is on.
     banner.classList.toggle('alert', !allowed);
     btnFileAccess.classList.toggle('alert', !allowed);
-    if (allowed) document.getElementById('file-access-detail').textContent = 'Local PDF support is on';
-    else document.getElementById('file-access-detail').textContent = 'Required: turn on local files';
+    if (allowed) document.getElementById('file-access-detail').textContent = 'On, local PDFs open in Nivra';
+    else document.getElementById('file-access-detail').textContent = 'Off, needed for local PDFs';
   } catch (_) { /* worker unavailable: leave the banner hidden */ }
 })();
 
@@ -350,23 +372,10 @@ async function _switchToOpen(entry) {
   }
 }
 
-/** A file picked in the popup has no address to reopen: offer the picker again. */
-async function _pickAgain() {
-  if (IS_FIREFOX) {
-    await chrome.tabs.create({ url: chrome.runtime.getURL('open/open.html') });
-    window.close();
-  } else {
-    fileInput.click();
-  }
-}
-
 async function _renderRecent() {
   const section = document.getElementById('recent-section');
   const list = document.getElementById('recent-list');
-  // Firefox extension pages cannot open file:// addresses, so those are left out there.
-  const entries = (await getRecent())
-    .filter(e => !(IS_FIREFOX && e.url.startsWith('file:')))
-    .slice(0, RECENT_SHOWN);
+  const entries = (await getRecent()).slice(0, RECENT_SHOWN);
   section.hidden = !entries.length;
   const items = await Promise.all(entries.map(async e => {
     const pos = e.fingerprint ? await getReadingPosition(e.fingerprint) : null;
@@ -387,7 +396,7 @@ async function _renderRecent() {
     open.append(name, meta);
     open.addEventListener('click', async () => {
       if (await _switchToOpen(e)) return window.close();
-      if (!e.url) return _pickAgain();
+      if (!e.url) return fileInput.click();   // no address to reopen: choose it again
       await chrome.tabs.create({ url: chrome.runtime.getURL(VIEWER_PATH) + '?file=' + encodeURIComponent(e.url) });
       window.close();
     });
@@ -413,7 +422,7 @@ document.getElementById('btn-clear-recent').addEventListener('click', async () =
   await clearRecent();
   _renderRecent();
 });
-_renderRecent();
+if (!IS_FIREFOX) _renderRecent();
 
 // ─── Update available ─────────────────────────────────────────────────────────
 // Browsers update extensions late, so tell the user when a newer version is published and
