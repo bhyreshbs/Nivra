@@ -1,6 +1,6 @@
 # Nivra — Privacy Policy
 
-_Last updated: 22 December 2026_
+_Last updated: 25 December 2026_
 
 Nivra is a PDF viewer extension for Microsoft Edge, Firefox and other Chromium browsers. It is built to work entirely on your device.
 
@@ -36,7 +36,7 @@ The goodbye page has an optional feedback form. If you press **Send feedback**, 
 
 ## Donations
 
-The donate page on this site is optional, and Nivra works the same whether you use it or not. Once you choose an amount there, the page loads the payment button of Razorpay (razorpay.com), the company that handles the payment; until then nothing is loaded from Razorpay. What you enter in the payment window, such as your email address, phone number and card, bank or UPI details, goes to Razorpay and is handled under [Razorpay's privacy policy](https://razorpay.com/privacy/). In our Razorpay account we see the donation: its amount, its status and the contact details you entered, but not your full card number or any password. The extension itself contains no payment code and never sends anything to Razorpay.
+The donate page on this site is optional, and Nivra works the same whether you use it or not. It is not taking donations at the moment and loads nothing from any payment company. Before donations open, this policy will name the company that handles the payment and say what it receives. The extension itself contains no payment code.
 
 ## Permissions
 

@@ -196,35 +196,27 @@ kbd { display: inline-block; min-width: 22px; padding: 0 6px; border: 1px solid 
 
 /* ── Forms ────────────────────────────────────────────────────────────────── */
 .fb { margin-top: 20px; display: grid; gap: 16px; }
-.fb label, .give label { display: grid; gap: 4px; font-size: 14px; line-height: 20px; color: var(--text-2); }
-.fb select, .fb textarea, .fb input, .give input {
+.fb label { display: grid; gap: 4px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+.fb select, .fb textarea, .fb input {
   width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 4px;
   font: 400 16px/24px var(--sans); color: var(--text); background: var(--raised);
   transition: border-color .16s var(--ease);
 }
-.fb select:hover, .fb textarea:hover, .fb input:hover, .give input:hover { border-color: var(--edge-2); }
+.fb select:hover, .fb textarea:hover, .fb input:hover { border-color: var(--edge-2); }
 .fb select option { background: var(--raised); color: var(--text); }
 .fb textarea { min-height: 120px; resize: vertical; }
-.fb ::placeholder, .give ::placeholder { color: var(--muted); opacity: 1; }
-.fb select:focus, .fb textarea:focus, .fb input:focus, .give input:focus { outline: 2px solid var(--paper); outline-offset: -1px; }
+.fb ::placeholder { color: var(--muted); opacity: 1; }
+.fb select:focus, .fb textarea:focus, .fb input:focus { outline: 2px solid var(--paper); outline-offset: -1px; }
 .fb-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.fb .fb-status, .give .fb-status { margin: 0; font-size: 14px; line-height: 20px; }
+.fb .fb-status { margin: 0; font-size: 14px; line-height: 20px; }
 .fb-status.ok { color: #7fc29b; }
 .fb-status.err { color: #f0866d; }
 
 /* ── Donate ───────────────────────────────────────────────────────────────── */
 .give { flex-shrink: 0; width: clamp(380px, 28vw, 480px); display: grid; gap: 16px; }
 .give h2 { margin: 0; font: 500 16px/24px var(--sans); }
-.amounts { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.amounts .tile { height: 56px; font-size: 18px; font-variant-numeric: tabular-nums; }
-.money { position: relative; }
-.money::before { content: '₹'; position: absolute; left: 12px; top: 10px; font: 400 16px/24px var(--sans); color: var(--muted); }
-.give .money input { padding-left: 32px; font-variant-numeric: tabular-nums; }
-.pay { min-height: 56px; display: grid; align-items: center; }
-.pay form { margin: 0; }
-.pay a { text-decoration: none; }        /* Razorpay's own button is a link */
 .hero-split:has(.give) .page { width: clamp(240px, 18vw, 320px); }
-.pay p, .give > .meta { margin: 0; }
+.give > .meta { margin: 0; }
 
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin: 96px 0 0; padding: 24px 0 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .foot-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }

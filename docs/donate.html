@@ -31,31 +31,14 @@
 <main class="wrap">
   <header class="hero hero-split">
     <div class="hero-copy">
-      <h1 id="title">Keep the dark pages coming</h1>
-      <p class="lead" id="lead">Nivra is free, with no ads, accounts or tracking. If it is easier on your eyes, you can support it with any amount you like.</p>
+      <h1>Keep the dark pages coming</h1>
+      <p class="lead">Nivra is free, with no ads, accounts or tracking. If it is easier on your eyes, you can support it with any amount you like.</p>
     </div>
 
     <div class="page" aria-hidden="true">
       <svg data-look="original" viewBox="0 0 144 192"><rect class="sheet" width="144" height="192" rx="2"/><rect class="sky" x="16" y="16" width="112" height="64"/><circle class="sun" cx="72" cy="42" r="11"/><path class="hill" d="M16 66 46 50l30 18 22-10 30 14v8H16z"/><path class="title" d="M16 98h76"/><path class="lines" d="M16 116h112M16 128h104M16 140h112M16 152h96M16 164h112M16 176h56"/></svg>
       <svg class="page-look" data-look="smart-dark" viewBox="0 0 144 192"><rect class="sheet" width="144" height="192" rx="2"/><rect class="sky" x="16" y="16" width="112" height="64"/><circle class="sun" cx="72" cy="42" r="11"/><path class="hill" d="M16 66 46 50l30 18 22-10 30 14v8H16z"/><path class="title" d="M16 98h76"/><path class="lines" d="M16 116h112M16 128h104M16 140h112M16 152h96M16 164h112M16 176h56"/></svg>
     </div>
-
-    <section class="panel give" id="give" aria-labelledby="give-title" hidden>
-      <h2 id="give-title">Choose an amount</h2>
-      <div class="amounts" id="amounts" role="group" aria-labelledby="give-title">
-        <button type="button" class="tile" data-amount="100" aria-pressed="false">₹100</button>
-        <button type="button" class="tile" data-amount="250" aria-pressed="false">₹250</button>
-        <button type="button" class="tile" data-amount="500" aria-pressed="false">₹500</button>
-        <button type="button" class="tile" data-amount="1000" aria-pressed="false">₹1,000</button>
-      </div>
-      <label>Or your own amount, in rupees
-        <span class="money"><input id="own" type="text" inputmode="numeric" autocomplete="off" maxlength="9" aria-describedby="give-status"></span>
-      </label>
-      <!-- Razorpay draws its own button in here -->
-      <div class="pay" id="pay"><p class="meta">The payment button appears here once you choose.</p></div>
-      <p class="fb-status" id="give-status" role="status" aria-live="polite"></p>
-      <p class="meta">You pay in Razorpay's window, where you can still change the amount. The payee is shown as bhyreshbs, who runs Nivra. Card, bank and UPI details go to Razorpay, not to Nivra.</p>
-    </section>
 
     <section class="panel give" id="closed">
       <h2>Donations are not open yet</h2>
@@ -65,8 +48,8 @@
 
   <div class="grid">
     <div class="card"><h3>Nothing is locked</h3><p>Donating is optional. Nivra has the same features for everyone.</p></div>
-    <div class="card"><h3>What is shared</h3><p>Razorpay asks for an email address and phone number. Your PDFs have no part in it. More in the <a href="privacy.html">privacy policy</a>.</p></div>
-    <div class="card"><h3>Something went wrong?</h3><p>Paid twice, or sent the wrong amount? Write to <a href="mailto:support@bhyresh.me">support@bhyresh.me</a> within 7 days with the payment ID. Other donations are not refundable: see the <a href="refunds.html">refund policy</a>.</p></div>
+    <div class="card"><h3>What is shared</h3><p>Opening this page sends nothing about you to a payment company, and your PDFs have no part in donating. More in the <a href="privacy.html">privacy policy</a>.</p></div>
+    <div class="card"><h3>Something went wrong?</h3><p>Paid twice, or sent the wrong amount? Write to <a href="mailto:support@bhyresh.me">support@bhyresh.me</a> within 7 days with the receipt. Other donations are not refundable: see the <a href="refunds.html">refund policy</a>.</p></div>
   </div>
 
   <footer>
@@ -75,76 +58,5 @@
   </footer>
 </main>
 
-<script>
-  // Donations through a Razorpay Payment Button (type "Donations"), which needs no server and
-  // no secret. BUTTON_ID is public: Razorpay Dashboard > Payment Button > Get Code, "pl_...".
-  // AMOUNT_FIELD is the label of its amount field in lower case, with _ for spaces; it lets the
-  // amount chosen here arrive filled in. Never put a Razorpay key secret in this file.
-  (function () {
-    var BUTTON_ID = '';
-    var AMOUNT_FIELD = 'amount';
-    var MAX = 500000;   // Razorpay's default limit for one payment, in rupees
-
-    var $ = function (id) { return document.getElementById(id); };
-    // Set as the button's redirect URL in the Razorpay Dashboard: donate.html?thanks=1
-    if (new URLSearchParams(location.search).get('thanks')) {
-      $('title').textContent = 'Thank you';
-      $('lead').textContent = 'Your support keeps Nivra going. If anything looks wrong with the payment, write to support@bhyresh.me.';
-    }
-    if (!/^pl_[A-Za-z0-9]+$/.test(BUTTON_ID)) return;
-    $('closed').hidden = true;
-    $('give').hidden = false;
-
-    var glide = nvGlide($('amounts')), tiles = $('amounts').querySelectorAll('.tile');
-    var shown = 0, timer = 0;
-    var status = function (text, bad) { $('give-status').textContent = text; $('give-status').className = 'fb-status' + (bad ? ' err' : ''); };
-    var press = function (amount) {
-      Array.prototype.forEach.call(tiles, function (t) { t.setAttribute('aria-pressed', String(Number(t.getAttribute('data-amount')) === amount)); });
-      glide();
-    };
-
-    // Razorpay reads the amount when its script runs, so a new amount means a new button.
-    var mount = function (amount) {
-      if (amount === shown) return;
-      shown = amount;
-      $('pay').textContent = '';
-      if (!amount) return;
-      status('Loading Razorpay…');
-      var form = document.createElement('form'), script = document.createElement('script');
-      var failed = function () {
-        if (shown !== amount || form.childElementCount > 1) return;
-        shown = 0;
-        status('Razorpay did not load. If you use a content blocker, allow razorpay.com here, then choose the amount again.', true);
-      };
-      script.src = 'https://checkout.razorpay.com/v1/payment-button.js';
-      script.setAttribute('data-payment_button_id', BUTTON_ID);
-      script.setAttribute('data-prefill.amount.' + AMOUNT_FIELD, String(amount));
-      script.onload = function () { if (shown === amount) status(''); setTimeout(failed, 10000); };
-      script.onerror = failed;
-      form.appendChild(script);
-      $('pay').appendChild(form);
-    };
-
-    $('amounts').addEventListener('click', function (e) {
-      var tile = e.target.closest('.tile');
-      if (!tile) return;
-      clearTimeout(timer);
-      var amount = Number(tile.getAttribute('data-amount'));
-      $('own').value = '';
-      press(amount);
-      mount(amount);
-    });
-    $('own').addEventListener('input', function () {
-      clearTimeout(timer);
-      var text = $('own').value.replace(/[\s,₹]/g, ''), amount = /^\d+$/.test(text) ? Number(text) : 0;
-      press(0);
-      mount(0);   // never leave a button up for an amount that is no longer the one typed
-      if (!text) { status(''); return; }
-      if (amount < 1 || amount > MAX) { status('Enter a whole amount from ₹1 to ₹5,00,000.', true); return; }
-      status('');
-      timer = setTimeout(function () { mount(amount); }, 600);
-    });
-  })();
-</script>
 </body>
 </html>

@@ -12,7 +12,7 @@ Add the new entry to both files when you bump the version.
 - Print: the background covers the whole sheet. The vector copy (Edge, Chrome) is laid out on the local paper size (`transformations/print-paper.js`: Letter or A4 by region) in the page's own edge colour. Firefox gets absolute page sizes and a repeated backdrop, because its `vh` leaves out the default margins in print and it paints the document background white unless "Print backgrounds" is on.
 - Firefox: the popup's "Choose a PDF" opens a small window (`open/open.html`) instead of a tab; the PDF opens in the original window.
 - Firefox: the popup no longer has recent files, "Open in Nivra" or "Site access" rows. Recent files are not recorded there, and `nivraRecent` is deleted on update. Site access is asked for in the red banner; once granted, the PDF in the current tab moves into Nivra.
-- Popup: green Donate button, linking to the new donate page (`docs/donate.html`, Razorpay Payment Button).
+- Popup: green Donate button, linking to the new donate page (`docs/donate.html`).
 - Site: full-width layout, tab icon, contents beside What's new and Privacy, and new About, Contact, Pricing, Terms and Refunds pages. The goodbye page links to Firefox Add-ons.
 - Privacy policy covers donations and the Firefox changes.
 

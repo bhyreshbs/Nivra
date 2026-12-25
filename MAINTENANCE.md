@@ -105,8 +105,8 @@ Notes:
 | Firefox manifest and background script | `manifest.firefox.json`, `background/sw.firefox.js` (Chromium: `manifest.json`, `background/sw.js`) |
 | What's-new page and changelog (opened after every update) | `docs/update.html`, `CHANGELOG.md` |
 | Goodbye-page feedback form (Web3Forms account, key in the page, privacy policy mentions it) | `docs/goodbye.html`, `PRIVACY.md` |
-| Donate page (Razorpay Payment Button; its public ID is `BUTTON_ID` in the page, its amount field must be labelled "Amount", its redirect URL is `donate.html?thanks=1`; no key secret anywhere) | `docs/donate.html` (tests: `tests/donate-page.test.mjs`), "Donations" in `PRIVACY.md` and `docs/privacy.html` |
-| Pages Razorpay asks for (the name on them must match the Razorpay account: bhyreshbs; the refund rule is on `refunds.html`, `terms.html` and `donate.html`) | `docs/about.html`, `contact.html`, `pricing.html`, `terms.html`, `refunds.html` (tests: `tests/site-nav.test.mjs`) |
+| Donate page (not taking donations yet; when a payment company is chosen, name it in both privacy files and `terms.html`) | `docs/donate.html` (tests: `tests/donate-page.test.mjs`), "Donations" in `PRIVACY.md` and `docs/privacy.html` |
+| Site information pages (the refund rule is on `refunds.html`, `terms.html` and `donate.html`) | `docs/about.html`, `contact.html`, `pricing.html`, `terms.html`, `refunds.html` (tests: `tests/site-nav.test.mjs`) |
 | Site look (viewer tokens, Inter in `docs/fonts/`, travelling selection) | `docs/nivra.css`, `docs/glide.js` (the travelling tile), `docs/nav.js` (menu), `docs/toc.js` (contents beside What's new and Privacy; one link per `data-toc`) |
 | Release zips | `nivra-chromium-<version>.zip` (Edge, Chrome), `nivra-firefox-<version>.zip` + `nivra-source-<version>.zip`; all built by `npm run package:all` |
 | Chromium package baseline | `tests/baseline.json` (`node tests/baseline-check.js --update` after an intended release) |
