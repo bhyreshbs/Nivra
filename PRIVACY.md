@@ -21,6 +21,7 @@ Nivra saves a few settings in your browser (`chrome.storage.local`, `browser.sto
 - No accounts, analytics, telemetry, advertising or tracking.
 - No data is sold, shared or sent to third parties, except feedback or a donation you choose to send (see below).
 - No remote code is loaded; everything Nivra runs ships inside the extension package.
+- The use of information received from Google APIs, including the extension APIs of Chrome, adheres to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies), including the Limited Use requirements.
 
 ## Install and uninstall pages
 
@@ -44,8 +45,8 @@ The donate page on this site is optional, and Nivra works the same whether you u
 
 | Permission | Why |
 |---|---|
-| `declarativeNetRequest` / `declarativeNetRequestWithHostAccess` | Redirect navigations to PDF files into Nivra's viewer. |
-| Host access to `*.pdf` URLs (web and `file://`) | Detect PDF addresses and read the PDF to display it. Nivra does not request access to other pages. |
+| `declarativeNetRequestWithHostAccess` (on Edge also `declarativeNetRequest`) | Redirect navigations to PDF files into Nivra's viewer. |
+| Access to websites, and to files on your computer if you allow it (`*.pdf` addresses, web and `file://`) | Detect PDF addresses and read the PDF to display it. Nivra asks only for addresses with .pdf in them, but these browsers grant the access for whole websites, which is why they warn that Nivra can read and change data on all websites. Nivra uses it only to open PDFs; it does not read or change the content of other pages. |
 | `storage` | Save the settings listed above. |
 | `activeTab` | Let the toolbar popup see whether the current tab is a PDF so it can offer "Open in Nivra". |
 

@@ -15,3 +15,9 @@ test('all browsers and package files share one version', () => {
   assert.equal(json('package-lock.json').version, version, 'package-lock.json');
   assert.match(read('popup/popup.html'), new RegExp(`class="popup-version">v${version.replace(/\./g, '\\.')}<`), 'popup/popup.html label');
 });
+
+test('the Chromium package asks for the narrower redirect permission only', () => {
+  const { permissions } = json('manifest.json');
+  assert.ok(permissions.includes('declarativeNetRequestWithHostAccess'));
+  assert.ok(!permissions.includes('declarativeNetRequest'));
+});

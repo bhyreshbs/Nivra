@@ -6,7 +6,7 @@ Live listings: Edge https://microsoftedge.microsoft.com/addons/detail/kecobckfpg
 |---|---|---|
 | Microsoft Edge Add-ons | Published | `nivra-chromium-<version>.zip` (`npm run package`) |
 | Firefox Add-ons (AMO) | Published | `nivra-firefox-<version>.zip` (`npm run package:firefox`) + source zip |
-| Chrome Web Store | Coming soon | `nivra-chromium-<version>.zip` |
+| Chrome Web Store | Ready to submit | `nivra-chrome-1.8.0.zip`, later `nivra-chromium-<version>.zip` |
 
 The Name, descriptions, category and search terms below are shared by every store. Each store's own notes follow.
 
@@ -45,6 +45,7 @@ Everything happens on your device. No accounts, no uploads, no analytics, no rem
 Tip: to open PDFs saved on your computer by double-clicking them, turn on "Allow access to file URLs" for Nivra in edge://extensions.
 
 Per-store tip line (replace the one above):
+- Chrome: `Tip: to open PDFs saved on your computer by double-clicking them, turn on "Allow access to file URLs" for Nivra in chrome://extensions.`
 - Firefox: `Tip: allow Nivra's site access when the popup asks so PDF links open in Nivra. Firefox keeps local files in its own viewer; to read one in Nivra, click the Nivra icon and then "Choose a PDF".`
 
 ## Category
@@ -56,13 +57,41 @@ pdf, dark mode, pdf viewer, night mode, invert, reader, accessibility
 ---
 
 ## Microsoft Edge: notes for certification (paste into "Notes for certification")
-Nivra replaces the browser's built-in PDF viewer by redirecting navigations to .pdf URLs (declarativeNetRequest) to its own viewer page, which renders the file with a bundled copy of PDF.js (Apache-2.0). `host_permissions` are limited to URLs ending in .pdf (http, https, file) — needed to read the document. `storage` holds user settings; `activeTab` lets the popup detect a PDF in the current tab. No remote code, no network requests other than the user's own PDF download and one GET of the static file bhyreshbs.github.io/Nivra/version.json when the popup opens ("update available" notice, no identifiers), no analytics. Read aloud (since 1.7.5) uses the browser's built-in speechSynthesis with on-device voices only, unless the user turns on online voices in the read-aloud bar. `wasm-unsafe-eval` in the CSP is required by PDF.js's WebAssembly image decoders (JPEG2000/JBIG2/color management).
+Nivra replaces the browser's built-in PDF viewer by redirecting navigations to .pdf URLs (declarativeNetRequest) to its own viewer page, which renders the file with a bundled copy of PDF.js (Apache-2.0). `host_permissions` name only .pdf addresses (http, https, file), which the viewer needs to read the document; the browser ignores the path and grants whole sites, but Nivra does not read or change the content of other pages. `storage` holds user settings; `activeTab` lets the popup detect a PDF in the current tab. No remote code, no network requests other than the user's own PDF download and one GET of the static file bhyreshbs.github.io/Nivra/version.json when the popup opens ("update available" notice, no identifiers), no analytics. Read aloud (since 1.7.5) uses the browser's built-in speechSynthesis with on-device voices only, unless the user turns on online voices in the read-aloud bar. `wasm-unsafe-eval` in the CSP is required by PDF.js's WebAssembly image decoders (JPEG2000/JBIG2/color management).
 
 On first install Nivra opens a static welcome page and a small setup window (an extension page that shows whether "Allow access to file URLs" is on); after an update it opens a static "what's new" page; and it registers an uninstall URL for a static goodbye page. The three pages are on bhyreshbs.github.io/Nivra (hosted by GitHub Pages). Only the extension version and browser family are in the URL; there are no analytics. On Edge a `tabs.onUpdated` fallback redirects tabs that still show a .pdf URL; it uses the existing host permissions and adds none.
 
 To test: open any https://…/file.pdf link — it should open in Nivra. Toggle Nivra off in the toolbar popup to restore the browser viewer. Drop a PDF on the popup's "Drop a PDF here" box, or click the box, to open a local file.
 
 The popup's Donate link opens a page on the site above in a new tab. Donating is optional and unlocks nothing, and the extension contains no payment code.
+
+---
+
+## Chrome Web Store (paste into the Developer Dashboard)
+
+Upload `nivra-chrome-1.8.0.zip`. It is the 1.8.0 release without the `declarativeNetRequest` permission (see "After the release" in `CHANGELOG.md`). Use the Chrome tip line above in the description.
+
+**Single purpose**
+Nivra opens PDF files in its own viewer, where they can be read in dark mode and other comfortable colours.
+
+**Permission justifications**
+- `declarativeNetRequestWithHostAccess`: One redirect rule sends a page or frame that opens a .pdf address to Nivra's bundled viewer page. The rule is removed when the user switches Nivra off in the popup. No other requests are blocked or changed.
+- `storage`: Saves the user's settings on the device: on/off, display mode, brightness, contrast, zoom, per-site look, last reading position and the short list of recent PDFs. None of it is sent anywhere.
+- `activeTab`: Lets the popup see whether the current tab is a PDF, so it can offer "Open in Nivra" and move that PDF into or out of the viewer when Nivra is switched on or off.
+- Host permissions: PDFs can be on any website, so Nivra needs access to redirect a .pdf address to its viewer and to download that PDF for display. The patterns name only .pdf addresses (`*://*/*.pdf*`, `file:///*/*.pdf*` and their upper-case forms); Chrome ignores the path and grants whole sites. Nivra has no content scripts and does not read or change the content of other pages. File access works only if the user turns on "Allow access to file URLs".
+
+**Remote code:** No, I am not using remote code. (`wasm-unsafe-eval` is in the CSP for PDF.js's WebAssembly image decoders, which ship in the package.)
+
+**Data usage:** tick *Web history* (addresses of the last 10 opened PDFs) and *Website content* (the PDF being shown). Both are handled on the device and are not sent to the developer. The one exception to "on the device": if the reader turns on online voices for Read aloud, the browser sends the text being read to its speech service. Tick all three certification statements.
+
+**Privacy policy:** https://bhyreshbs.github.io/Nivra/privacy.html
+
+**Images:** `assets/Screenshots/v1.8.0/1` to `5` (not `4-firefox`), small promo tile `assets/nivra-440x280.png`, optional marquee `assets/nivra-promo-1400x560.png`.
+
+**Test instructions**
+No account is needed. Open any https link ending in .pdf: it opens in Nivra. Switch Nivra off in the toolbar popup and reload to get Chrome's own viewer back. To open a local file, click "Drop a PDF here" in the popup.
+
+**After it is published:** add the store link to `STORE_LINKS` in `popup/popup.js`, to `docs/goodbye.html` ("coming soon"), and to the table at the top of this file.
 
 ---
 

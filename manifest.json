@@ -11,7 +11,6 @@
   "offline_enabled": true,
   "incognito": "spanning",
   "permissions": [
-    "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess",
     "storage",
     "activeTab"

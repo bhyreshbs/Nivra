@@ -16,6 +16,15 @@ Add the new entry to both files when you bump the version.
 - Site: full-width layout, tab icon, contents beside What's new and Privacy, and new About, Contact, Pricing, Terms and Refunds pages. The goodbye page links to Firefox Add-ons.
 - Privacy policy covers donations and the Firefox changes.
 
+### After the release (version still 1.8.0)
+
+Small fixes kept here until the next version bump. Edge and Firefox users get the package change with the next version.
+
+- Chromium package: dropped `declarativeNetRequest`; `declarativeNetRequestWithHostAccess` alone does the redirect. In the Chrome Web Store upload, not yet in the published Edge package.
+- Privacy policy: says plainly that Chromium browsers grant the .pdf access for whole websites, and adds the Chrome Web Store Limited Use statement.
+- Store notes: Chrome Web Store form texts, and the `chrome://extensions` tip for the Chrome listing.
+- Donate page: UPI for people in India; international payments are coming soon.
+
 ## 1.7.5
 
 - Resume where you left off: the viewer saves the page and spot you were reading in each PDF (keyed by the PDF fingerprint, last 300 documents, `nivraPositions` in local storage) and returns there the next time that PDF is opened, with a short "Resumed on page N" notice. A link that names a page (`#page=N`) still wins.

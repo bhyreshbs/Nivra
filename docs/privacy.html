@@ -60,6 +60,7 @@
     <li>No accounts, analytics, telemetry, advertising or tracking.</li>
     <li>No data is sold, shared or sent to third parties, except feedback or a donation you choose to send (see below).</li>
     <li>No remote code is loaded; everything Nivra runs ships inside the extension package.</li>
+    <li>The use of information received from Google APIs, including the extension APIs of Chrome, adheres to the <a href="https://developer.chrome.com/docs/webstore/program-policies/policies">Chrome Web Store User Data Policy</a>, including the Limited Use requirements.</li>
   </ul>
   </section>
   <section class="panel block" id="install-and-uninstall-pages" data-toc="Welcome and goodbye">
@@ -81,8 +82,8 @@
   <div class="table-wrap">
     <table>
       <tr><th>Permission</th><th>Why</th></tr>
-      <tr><td><code>declarativeNetRequest</code> / <code>declarativeNetRequestWithHostAccess</code></td><td>Redirect navigations to PDF files into Nivra's viewer.</td></tr>
-      <tr><td>Host access to <code>*.pdf</code> URLs (web and <code>file://</code>)</td><td>Detect PDF addresses and read the PDF to display it. Nivra does not request access to other pages.</td></tr>
+      <tr><td><code>declarativeNetRequestWithHostAccess</code> (on Edge also <code>declarativeNetRequest</code>)</td><td>Redirect navigations to PDF files into Nivra's viewer.</td></tr>
+      <tr><td>Access to websites, and to files on your computer if you allow it (<code>*.pdf</code> addresses, web and <code>file://</code>)</td><td>Detect PDF addresses and read the PDF to display it. Nivra asks only for addresses with .pdf in them, but these browsers grant the access for whole websites, which is why they warn that Nivra can read and change data on all websites. Nivra uses it only to open PDFs; it does not read or change the content of other pages.</td></tr>
       <tr><td><code>storage</code></td><td>Save the settings listed above.</td></tr>
       <tr><td><code>activeTab</code></td><td>Let the toolbar popup see whether the current tab is a PDF so it can offer "Open in Nivra".</td></tr>
     </table>
