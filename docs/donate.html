@@ -40,16 +40,23 @@
       <svg class="page-look" data-look="smart-dark" viewBox="0 0 144 192"><rect class="sheet" width="144" height="192" rx="2"/><rect class="sky" x="16" y="16" width="112" height="64"/><circle class="sun" cx="72" cy="42" r="11"/><path class="hill" d="M16 66 46 50l30 18 22-10 30 14v8H16z"/><path class="title" d="M16 98h76"/><path class="lines" d="M16 116h112M16 128h104M16 140h112M16 152h96M16 164h112M16 176h56"/></svg>
     </div>
 
-    <section class="panel give" id="closed">
-      <h2>Donations are not open yet</h2>
-      <p class="meta">This page will take donations soon. Thank you for looking.</p>
+    <section class="panel give" aria-labelledby="upi-title">
+      <h2 id="upi-title">From India: pay with UPI</h2>
+      <div class="upi-card">
+        <img class="qr" src="upi-qr.svg" width="280" height="280" alt="QR code for the UPI ID bhyresh@ptyes, with a heart in the middle">
+        <p class="upi-id"><code id="upi-id">bhyresh@ptyes</code><button type="button" class="mini" id="copy">copy UPI ID</button></p>
+      </div>
+      <a class="btn upi-app" href="upi://pay?pa=bhyresh@ptyes&amp;pn=bhyreshbs&amp;cu=INR">Open a UPI app</a>
+      <p class="meta">Scan the code or enter the UPI ID in any UPI app, then choose your amount there. The app shows the name on the bank account of the person who runs Nivra.</p>
+      <h2 class="give-next">From outside India</h2>
+      <p class="meta">International payments are coming soon.</p>
     </section>
   </header>
 
   <div class="grid">
     <div class="card"><h3>Nothing is locked</h3><p>Donating is optional. Nivra has the same features for everyone.</p></div>
-    <div class="card"><h3>What is shared</h3><p>Opening this page sends nothing about you to a payment company, and your PDFs have no part in donating. More in the <a href="privacy.html">privacy policy</a>.</p></div>
-    <div class="card"><h3>Something went wrong?</h3><p>Paid twice, or sent the wrong amount? Write to <a href="mailto:support@bhyresh.me">support@bhyresh.me</a> within 7 days with the receipt. Other donations are not refundable: see the <a href="refunds.html">refund policy</a>.</p></div>
+    <div class="card"><h3>What is shared</h3><p>This page loads nothing from a payment company. If you pay, we see your name, UPI ID and amount, as with any UPI payment. More in the <a href="privacy.html">privacy policy</a>.</p></div>
+    <div class="card"><h3>Something went wrong?</h3><p>Paid twice, or sent the wrong amount? Write to <a href="mailto:support@bhyresh.me">support@bhyresh.me</a> within 7 days with the UPI reference number. Other donations are not refundable: see the <a href="refunds.html">refund policy</a>.</p></div>
   </div>
 
   <footer>
@@ -57,6 +64,15 @@
     <span class="foot-links"><a href="about.html">About</a> <a href="contact.html">Contact</a> <a href="pricing.html">Pricing</a> <a href="terms.html">Terms</a> <a href="refunds.html">Refunds</a> <a href="privacy.html">Privacy</a></span>
   </footer>
 </main>
+<script>
+  document.getElementById('copy').addEventListener('click', function (e) {
+    var btn = e.currentTarget, id = document.getElementById('upi-id');
+    var done = function () { btn.textContent = 'copied'; setTimeout(function () { btn.textContent = 'copy UPI ID'; }, 1800); };
+    var select = function () { var r = document.createRange(), s = getSelection(); r.selectNodeContents(id); s.removeAllRanges(); s.addRange(r); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(id.textContent).then(done, select);
+    else select();
+  });
+</script>
 
 </body>
 </html>

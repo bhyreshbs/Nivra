@@ -36,7 +36,7 @@ The goodbye page has an optional feedback form. If you press **Send feedback**, 
 
 ## Donations
 
-The donate page on this site is optional, and Nivra works the same whether you use it or not. It is not taking donations at the moment and loads nothing from any payment company. Before donations open, this policy will name the company that handles the payment and say what it receives. The extension itself contains no payment code.
+The donate page on this site is optional, and Nivra works the same whether you use it or not. The page loads nothing from any payment company. If you donate, you pay by UPI from your own app, so the payment is handled by that app, the banks and the UPI network under their own policies. We then see what a UPI payment shows its receiver: your name, UPI ID, the amount, the date, the reference number and any note you add. We use this only for our accounts and for refunds. The extension itself contains no payment code.
 
 ## Permissions
 

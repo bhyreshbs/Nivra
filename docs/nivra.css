@@ -1,7 +1,7 @@
 /* Nivra site: welcome, what's new, privacy, donate, goodbye.
    Same ink-and-paper tokens, tiles and travelling selection as the viewer
    (viewer/glass.css) and the popup; the serif of the logo is kept for headings.
-   Red marks links and the newest release, nothing else. */
+   Red marks links, the newest release and the heart in the donate code, nothing else. */
 /* optional: the letters never change shape after the page is up */
 @font-face { font-family: 'Inter'; font-weight: 400; font-display: optional; src: url('fonts/inter-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Inter'; font-weight: 500; font-display: optional; src: url('fonts/inter-latin-500-normal.woff2') format('woff2'); }
@@ -217,6 +217,18 @@ kbd { display: inline-block; min-width: 22px; padding: 0 6px; border: 1px solid 
 .give h2 { margin: 0; font: 500 16px/24px var(--sans); }
 .hero-split:has(.give) .page { width: clamp(240px, 18vw, 320px); }
 .give > .meta { margin: 0; }
+/* A printed card: the paper of the QR code runs on under the UPI ID */
+.upi-card { padding: 4px 16px 24px; border-radius: 4px; color: var(--ink); background: #efe6d2; }
+.qr { display: block; width: 100%; max-width: 280px; height: auto; margin: 0 auto; }
+.upi-id { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin: 0; }
+.upi-id code { padding: 0; font: 400 20px/28px var(--serif); color: inherit; background: none; }
+.upi-id .mini { margin: 0; border-color: var(--ink); color: inherit; background: none; }
+.upi-id .mini:hover { color: #efe6d2; background: var(--ink); }
+.upi-id .mini:focus-visible { outline-color: var(--ink); }
+.give-next { padding-top: 16px; border-top: 1px solid var(--line); }
+/* A phone cannot scan its own screen, so there it gets a link that opens the app */
+.upi-app { display: none; align-items: center; justify-content: center; text-decoration: none; }
+@media (hover: none) and (pointer: coarse) { .upi-app { display: flex; } }
 
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin: 96px 0 0; padding: 24px 0 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .foot-links { display: flex; flex-wrap: wrap; gap: 8px 16px; }

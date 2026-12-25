@@ -105,7 +105,7 @@ Notes:
 | Firefox manifest and background script | `manifest.firefox.json`, `background/sw.firefox.js` (Chromium: `manifest.json`, `background/sw.js`) |
 | What's-new page and changelog (opened after every update) | `docs/update.html`, `CHANGELOG.md` |
 | Goodbye-page feedback form (Web3Forms account, key in the page, privacy policy mentions it) | `docs/goodbye.html`, `PRIVACY.md` |
-| Donate page (not taking donations yet; when a payment company is chosen, name it in both privacy files and `terms.html`) | `docs/donate.html` (tests: `tests/donate-page.test.mjs`), "Donations" in `PRIVACY.md` and `docs/privacy.html` |
+| Donate page (UPI only; the UPI ID is in the page text, its app link and the QR code `upi-qr.svg` (error correction H, because the heart covers its middle), so change all three together and scan the new code; when another way to pay is added, update both privacy files, `terms.html`, `pricing.html` and `refunds.html`) | `docs/donate.html` (tests: `tests/donate-page.test.mjs`), "Donations" in `PRIVACY.md` and `docs/privacy.html` |
 | Site information pages (the refund rule is on `refunds.html`, `terms.html` and `donate.html`) | `docs/about.html`, `contact.html`, `pricing.html`, `terms.html`, `refunds.html` (tests: `tests/site-nav.test.mjs`) |
 | Site look (viewer tokens, Inter in `docs/fonts/`, travelling selection) | `docs/nivra.css`, `docs/glide.js` (the travelling tile), `docs/nav.js` (menu), `docs/toc.js` (contents beside What's new and Privacy; one link per `data-toc`) |
 | Release zips | `nivra-chromium-<version>.zip` (Edge, Chrome), `nivra-firefox-<version>.zip` + `nivra-source-<version>.zip`; all built by `npm run package:all` |
